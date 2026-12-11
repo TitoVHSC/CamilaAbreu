@@ -663,7 +663,7 @@ function calc(){
  <div class="ln"><span>Líquido na conta (após taxa)</span><b>${R(liq)}</b></div>
  <div class="sugbox"><div class="ln"><span>Valor sugerido (custos + taxa + imposto + margem)</span><b>${R(sugT)}</b></div>
  <div class="ln"><span class="mu">${rec?(dif>=0?"Acima do sugerido em":"Abaixo do sugerido em"):"Informe o valor cobrado"}</span>${rec?`<b class="${dif>=0?"pos":"neg"}">${R(Math.abs(dif))}</b>`:""}</div></div></div>`;
- $("#out").dataset.s=JSON.stringify({rec,maq,ev,fee,tax,cost,com,comT,bonL,bonE,lucro,acr,folha});bindPdr(_pf);{const rt=$("#riskTop");if(rt)rt.innerHTML=(bol&&nB>0&&maq/nB>1000)?riskBtn(nB,maq/nB):""}$("#indRule").textContent=ruleText();setLeadUI();$("#clinBtn").onclick=()=>{clinOpen=!clinOpen;$("#clinBox").hidden=!clinOpen;$("#clinBtn").setAttribute("aria-expanded",clinOpen)};$("#payLbl").textContent=sp?"Forma de pagamento do restante (parcelado)":"Forma de pagamento";{const cd=/^(Déb|Créd)/.test(pay);$("#brandBox").style.display=cd?"":"none";$("#repBox").style.display=cd?"":"none";$("#feeHint").textContent=cd?"Taxa da maquininha nesta opção: "+(tx*100).toFixed(2)+"%":bol?"Boleto parcelado calculado pela base de taxas (Crédito "+nB+"x: "+(txB*100).toFixed(2)+"%), repassado ao paciente, + "+R(num(S.bolFolha===undefined?12:S.bolFolha))+" por mês de folha.":"Sem taxa de maquininha nesta opção.";$("#impS small").textContent="alíquota de "+num(S.aliq)+"% sobre a venda"}upd()}
+ $("#out").dataset.s=JSON.stringify({rec,maq,ev,fee,tax,cost,com,comT,bonL,bonE,lucro,acr,folha,mk:(rep?(tx<1?1/(1-tx):1):1)+(bol?((txB<1?1/(1-txB):1)-1):0),mc:bol?folha:0,ka:bol?((txB<1?1/(1-txB):1)-1):0,np:bol?nB:(+((/^Crédito (\d+)x$/.exec(pay)||[0,1])[1])||1)});bindPdr(_pf);{const rt=$("#riskTop");if(rt)rt.innerHTML=(bol&&nB>0&&maq/nB>1000)?riskBtn(nB,maq/nB):""}$("#indRule").textContent=ruleText();setLeadUI();$("#clinBtn").onclick=()=>{clinOpen=!clinOpen;$("#clinBox").hidden=!clinOpen;$("#clinBtn").setAttribute("aria-expanded",clinOpen)};$("#payLbl").textContent=sp?"Forma de pagamento do restante (parcelado)":"Forma de pagamento";{const cd=/^(Déb|Créd)/.test(pay);$("#brandBox").style.display=cd?"":"none";$("#repBox").style.display=cd?"":"none";$("#feeHint").textContent=cd?"Taxa da maquininha nesta opção: "+(tx*100).toFixed(2)+"%":bol?"Boleto parcelado calculado pela base de taxas (Crédito "+nB+"x: "+(txB*100).toFixed(2)+"%), repassado ao paciente, + "+R(num(S.bolFolha===undefined?12:S.bolFolha))+" por mês de folha.":"Sem taxa de maquininha nesta opção.";$("#impS small").textContent="alíquota de "+num(S.aliq)+"% sobre a venda"}upd()}
 
 $("#payCard").innerHTML=`<h2 class="pg">Pagamento e imposto</h2>
 <div class="pg pgrp"><label>Como o paciente vai pagar?</label><div class="sw"><button class="btn two on" id="spN"><b>Pagamento único</b><small>tudo em uma forma</small></button><button class="btn two" id="spS"><b>Entrada + restante</b><small>parte à vista, parte parcelada</small></button></div><div id="entBox" style="display:none;margin-top:10px"><label>Valor da entrada à vista (sem taxa)</label><div class="mn"><input id="entv" type="number" step="any" placeholder="0,00"></div></div><p class="mu" id="entHint" style="margin:8px 0 0;font-size:12.5px"></p></div>
@@ -1495,6 +1495,26 @@ async function pdfOrc(items,mode,all,nm){const pt=mode==="paciente";ensureMaq(it
 {const m=$("#opm"),close=()=>{m.hidden=true};
  $("#opm_c").onclick=()=>{close();pdfOrc(OPM.items,"completo",OPM.all,OPM.nm)};$("#opm_p").onclick=()=>{close();pdfOrc(OPM.items,"paciente",OPM.all,OPM.nm)};$("#opm_x").onclick=close;
  m.onclick=e=>{if(e.target===m)close()};document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!m.hidden)close()})}
+
+</script><script>
+/* ---- Cobrança editável (liberada pela senha da doutora): tudo é recalculado ---- */
+const CBE={f:null,t:"",p:0},_cbePh=window.pdrHtml,_cbeBp=window.bindPdr,cbeF=[["ent","Entrada à vista (R$)"],["n","Nº de parcelas"],["par","Valor da parcela (R$)"],["maq","Valor a cobrar do restante (R$)"],["acr","Acréscimo do boleto (R$)"],["tot","Total pago pelo paciente (R$)"]],cbeM=v=>(Math.round(v*100)/100).toFixed(2).replace(".",",");
+window.pdrHtml=function(s){const h=_cbePh(s);if(!pdrOpen)return h;
+ return h.replace(/<\/div>$/,`<div class="cobr-h" style="margin-top:18px">Editar cobrança</div><p class="mu" style="margin:0 0 10px;font-size:12px">Altere qualquer valor abaixo: o valor da venda, o lucro e as comissões são recalculados automaticamente.</p><div class="g2">${cbeF.map(([k,l])=>`<div data-cw="${k}"><label for="cbe_${k}">${l}</label><div class="${k==="n"?"":"mn"}"><input id="cbe_${k}" data-cbe="${k}" type="text" inputmode="decimal" autocomplete="off"></div></div>`).join("")}</div></div>`)};
+function cbeApply(k,v,d){const ev=num(d.ev),mk=d.mk>0?d.mk:1,mc=num(d.mc),np=d.np>0?d.np:1;let maq=null;
+ if(k==="ent"){if(v>0&&!sp)$("#spS").click();if(!(v>0)&&sp)$("#spN").click();entAuto=false;$("#entv").value=v>0?v:"";calc();return}
+ if(k==="n"){const n=Math.max(1,Math.min(18,Math.round(v)||1));$("#parc").value=String(n);setPay();calc();return}
+ if(k==="par")maq=v*np;else if(k==="maq")maq=v;else if(k==="tot")maq=v-ev;
+ else if(k==="acr"){if(!(d.ka>0))return;maq=null;const bs=Math.max(0,(v-mc)/d.ka);pdVal=Math.round((ev+bs)*100)/100;pdTxt=String(pdVal).replace(".",",");calc();return}
+ if(maq==null)return;const bs=Math.max(0,(maq-mc)/mk);pdVal=Math.round((ev+bs)*100)/100;pdTxt=String(pdVal).replace(".",",");calc()}
+function cbeBind(){let d={};try{d=JSON.parse($("#out").dataset.s||"{}")}catch(e){}const pm=$("#pay").dataset.pm||"PIX",np=d.np>0?d.np:1,vals={ent:num(d.ev),n:np,par:num(d.maq)/np,maq:num(d.maq),acr:num(d.acr),tot:num(d.ev)+num(d.maq)};
+ document.querySelectorAll("[data-cbe]").forEach(el=>{const k=el.dataset.cbe;el.value=CBE.f===k?CBE.t:(k==="n"?String(np):cbeM(vals[k]||0));
+  if(k==="n"){el.disabled=!/^(Crédito|Boleto parcelado)$/.test(pm);el.title=el.disabled?"Escolha Crédito ou Boleto parcelado para mudar as parcelas":""}
+  if(k==="acr")el.closest("[data-cw]").hidden=!(d.ka>0);
+  el.oninput=()=>{CBE.f=k;CBE.t=el.value;CBE.p=el.selectionStart;cbeApply(k,num(el.value),d)};
+  el.onblur=()=>setTimeout(()=>{if(!el.isConnected)return;if(CBE.f===k&&document.activeElement!==el){CBE.f=null;calc()}},0)});
+ if(CBE.f){const e=$("#cbe_"+CBE.f);if(e){e.focus();try{e.setSelectionRange(CBE.p,CBE.p)}catch(x){}}}}
+window.bindPdr=function(pf){_cbeBp(pf);if(pdrOpen)cbeBind();else CBE.f=null};
 
 </script><script>
 /* ---- Importar venda do Clinicorp (PDF) + pré-visualização de PDFs ---- */
