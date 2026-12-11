@@ -24,3 +24,7 @@ create policy "equipe apaga"  on public.docs for delete to authenticated using (
 do $$ begin
   alter publication supabase_realtime add table public.docs;
 exception when duplicate_object then null; end $$;
+
+-- Libera o acesso da tabela para usuários logados (projetos novos do Supabase não fazem isso sozinhos).
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on table public.docs to authenticated;
