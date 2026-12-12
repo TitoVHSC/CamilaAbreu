@@ -1601,6 +1601,23 @@ html[data-theme="dark"] .top .logoBtn:hover{background:rgba(255,255,255,.08)}
  document.title="Consultório Abreu Odonto"}
 
 </script><script>
+/* ---- Custo por procedimento: cartões fechados, abrem ao clicar ---- */
+{const c=document.createElement("style");c.textContent=`.pcard .phd{cursor:pointer;user-select:none;align-items:center}
+.pcard .phd:hover h3{text-decoration:underline}
+.pcard .phd::after{content:"▾";margin-left:auto;padding-left:10px;font-size:18px;color:var(--mu,#7a6a55);transition:transform .15s}
+.pcard .phd .btn{margin-left:auto}.pcard .phd .btn+*{}
+.pcard.pcol .phd::after{transform:rotate(-90deg)}
+.pcard.pcol>*:not(.phd){display:none}
+.pcard.pcol{gap:0}`;document.head.appendChild(c)}
+window.pcOpen=window.pcOpen||new Set();
+{const _pc=window.pcard;
+ window.pcard=function(p,k){let h=_pc(p,k);if(!window.pcOpen.has(p))h=h.replace('class="pcard"','class="pcard pcol"');return h.replace('<header class="phd">','<header class="phd" data-pn="'+String(p).replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" role="button" tabindex="0" aria-expanded="'+(window.pcOpen.has(p)?"true":"false")+'">')}}
+{const tg=h=>{const a=h.closest(".pcard"),p=h.dataset.pn,o=a.classList.toggle("pcol")===false;if(o)window.pcOpen.add(p);else window.pcOpen.delete(p);h.setAttribute("aria-expanded",o?"true":"false")};
+ document.addEventListener("click",e=>{const h=e.target.closest&&e.target.closest(".pcard .phd");if(!h||e.target.closest("button"))return;tg(h)});
+ document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches(".pcard .phd")){e.preventDefault();tg(e.target)}})}
+try{if(document.querySelector("#ctab .pcard"))renderCustos()}catch(e){}
+
+</script><script>
 /* ---- Importar venda do Clinicorp (PDF) + pré-visualização de PDFs ---- */
 const PDFJS_V="3.11.174",PDFJS_U="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/"+PDFJS_V+"/";
 let _pj=null;
