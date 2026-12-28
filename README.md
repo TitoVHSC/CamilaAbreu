@@ -7,6 +7,9 @@ Todos os aparelhos logados enxergam os mesmos dados, e as alterações aparecem 
 - `index.html` — o aplicativo inteiro
 - `adapter.js` — conexão com o Supabase e tela de login
 - `equipe.js` — perfis de acesso, Home da equipe, aba Acessos e registro de alterações
+- `ui.js` / `ui.css` — resumos, listas e visual (computador e celular)
+- `instalar.js`, `app.webmanifest`, `sw.js` — app instalável; o `sw.js` guarda os arquivos no aparelho. **Se editar qualquer arquivo à mão, mude o texto da versão (`V="..."`) no `sw.js`**, senão os aparelhos continuam com a versão antiga
+- `supabase/atividade.sql` — atividade da equipe e leitura rápida (rode depois do `equipe.sql`)
 - `supabase/equipe.sql` e `supabase/functions/acessos` — permissões, convites, biometria e registro (rode depois do `schema.sql`)
 - `config.js` — **você preenche** com a URL e a chave pública do seu projeto
 - `supabase/schema.sql` — cria a tabela e as regras de segurança
