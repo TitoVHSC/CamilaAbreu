@@ -31,6 +31,7 @@ create table if not exists public.auditoria (
   id bigint generated always as identity primary key, at timestamptz not null default now(),
   uid uuid, nome text not null, email text, acao text not null, area text not null, doc_id text, alvo text, det jsonb not null default '{}'
 );
+alter table public.auditoria add column if not exists como text;
 create index if not exists auditoria_at on public.auditoria(at desc);
 create index if not exists auditoria_uid on public.auditoria(uid, at desc);
 
@@ -84,7 +85,7 @@ create policy "equipe altera" on public.docs for update to authenticated using (
 create policy "equipe apaga"  on public.docs for delete to authenticated using (privado.grava(col));
 
 drop policy if exists "membro ve o proprio" on public.membros;
-create policy "membro ve o proprio" on public.membros for select to authenticated using (uid=(select auth.uid()) or (select privado.pode('acessos')));
+create policy "membro ve o proprio" on public.membros for select to authenticated using (uid=(select auth.uid()) or (select privado.papel()) in ('admin','dona'));
 drop policy if exists "admin ve registro" on public.auditoria;
 create policy "admin ve registro" on public.auditoria for select to authenticated using ((select privado.pode('acessos')));
 
@@ -118,12 +119,28 @@ begin
   return r;
 end $$;
 
+-- "Entrar como": o login continua sendo o da pessoa real; o navegador só informa quem está sendo visto.
+create or replace function privado.como(p text) returns text language sql stable security definer set search_path='' as
+$$ select a.nome from public.membros a where p in ('admin','dona') and (p='admin' or a.papel='equipe')
+   and a.id::text=substring(nullif(current_setting('request.headers',true),'')::jsonb->>'x-client-info' from 'como=([0-9a-f-]{36})') $$;
+create or replace function public.entrar_como(alvo uuid) returns void language plpgsql security definer set search_path='' as $$
+declare m public.membros; a public.membros;
+begin
+  select * into m from public.membros where uid=auth.uid() and ativo; select * into a from public.membros where id=alvo and ativo;
+  if m.id is null or a.id is null or m.id=a.id or m.papel='equipe' or (m.papel='dona' and a.papel<>'equipe') then raise exception 'Sem permissão'; end if;
+  insert into public.auditoria(uid,nome,email,acao,area,alvo) values(m.uid,m.nome,m.email,'Entrou como outra pessoa','acessos',a.nome);
+end $$;
+revoke all on function privado.como(text) from public;
+revoke all on function public.entrar_como(uuid) from public, anon;
+grant execute on function public.entrar_como(uuid) to authenticated;
+
 create or replace function privado.registra() returns trigger language plpgsql security definer set search_path='' as $$
-declare v_uid uuid:=auth.uid(); m public.membros; c text; i text; d jsonb; ac text; alv text; dt jsonb:='{}'; ult public.auditoria;
+declare v_uid uuid:=auth.uid(); m public.membros; c text; i text; d jsonb; ac text; alv text; dt jsonb:='{}'; ult public.auditoria; v_como text;
 begin
   if current_setting('app.sem_registro',true)='1' then return null; end if;
   if tg_op='DELETE' then c:=old.col;i:=old.id;d:=old.data; else c:=new.col;i:=new.id;d:=new.data; end if;
   select * into m from public.membros where uid=v_uid;
+  v_como:=privado.como(m.papel);
   alv:=coalesce(nullif(d->>'pac',''),nullif(d->>'n',''),case when c in('rel','fluxo') then i end);
   if tg_op='UPDATE' then dt:=privado.dif(old.data,new.data); if dt='{}'::jsonb then return null; end if;
   else dt:=jsonb_strip_nulls(jsonb_build_object('procs',d->'procs','rec',d->'rec','pay',d->'pay','data',coalesce(d->'dv',d->'d'),'obs',nullif(d->'obs','""'::jsonb))); end if;
@@ -144,13 +161,13 @@ begin
   -- digitação contínua no mesmo item vira um registro só
   if tg_op='UPDATE' then
     select * into ult from public.auditoria where uid=v_uid order by id desc limit 1;
-    if ult.id is not null and ult.acao=ac and ult.doc_id=i and ult.at>now()-interval '2 minutes' then
+    if ult.id is not null and ult.acao=ac and ult.doc_id=i and ult.como is not distinct from v_como and ult.at>now()-interval '2 minutes' then
       update public.auditoria set at=now(), alvo=alv, det=(select coalesce(jsonb_object_agg(k,case when ult.det ? k and dt ? k then jsonb_build_array(ult.det->k->0,dt->k->1) else coalesce(dt->k,ult.det->k) end),'{}')
         from (select jsonb_object_keys(ult.det) k union select jsonb_object_keys(dt)) q) where id=ult.id;
       return null;
     end if;
   end if;
-  insert into public.auditoria(uid,nome,email,acao,area,doc_id,alvo,det) values(v_uid,coalesce(m.nome,'Sistema'),m.email,ac,c,i,alv,dt);
+  insert into public.auditoria(uid,nome,email,acao,area,doc_id,alvo,det,como) values(v_uid,coalesce(m.nome,'Sistema'),m.email,ac,c,i,alv,dt,v_como);
   return null;
 end $$;
 drop trigger if exists docs_registro on public.docs;

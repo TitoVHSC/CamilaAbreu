@@ -6,7 +6,10 @@ var C=window.APP_CONFIG||{},url=C.SUPABASE_URL||"",key=C.SUPABASE_ANON_KEY||"";
 var ok=!!(url&&key&&!/COLE_AQUI/.test(url+key)&&window.supabase&&window.supabase.createClient);
 window.APP_CLOUD=ok;if(!ok)return;
 document.documentElement.classList.add("lock");
-var sb=window.supabase.createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+/* "Entrar como": quem administra vê o sistema com o perfil de outra pessoa, sem trocar de login */
+var COMO=null;try{COMO=sessionStorage.getItem("clinica_como")}catch(e){}if(COMO&&!/^[0-9a-f-]{36}$/.test(COMO))COMO=null;
+function setComo(id){try{if(id)sessionStorage.setItem("clinica_como",id);else sessionStorage.removeItem("clinica_como")}catch(e){}}
+var sb=window.supabase.createClient(url,key,{global:{headers:COMO?{"X-Client-Info":"abreu-odonto;como="+COMO}:{}},auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 
 var st=document.createElement("style");st.textContent="html.lock body>*:not(#lg),html.lock body>*:not(#lg) *{visibility:hidden!important}"+
 "#lg{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:#fbf8f2;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#2a2320}"+
@@ -16,7 +19,7 @@ var st=document.createElement("style");st.textContent="html.lock body>*:not(#lg)
 "#lg input{width:100%;box-sizing:border-box;min-height:46px;padding:0 12px;font-size:16px;border:1px solid #d8ccb6;border-radius:10px;background:#fffdf9;color:inherit}"+
 "#lg input:focus-visible,#lg button:focus-visible{outline:2px solid #b08d57;outline-offset:2px}"+
 "#lg button{width:100%;min-height:48px;margin-top:20px;font-size:16px;font-weight:600;border:0;border-radius:10px;background:#2a2320;color:#fff;cursor:pointer}"+
-"#lg button[disabled]{opacity:.6;cursor:wait}#lg button.alt{margin:0 0 6px;background:#fff;color:#2a2320;border:1px solid #b08d57}#lg input[readonly]{opacity:.7}#lg p.aj{margin:14px 0 0;font-size:12.5px}#lg .er{min-height:20px;margin-top:12px;font-size:13.5px;color:#b3261e}";
+"#lg button[disabled]{opacity:.6;cursor:wait}#lg .pw{position:relative}#lg .pw input{padding-right:52px}#lg button.ol{position:absolute;right:1px;top:1px;width:46px;min-height:44px;margin:0;padding:0;background:none;color:#7a6c5d;display:flex;align-items:center;justify-content:center}#lg button.ol.v .rk{display:none}#lg button.alt{margin:0 0 6px;background:#fff;color:#2a2320;border:1px solid #b08d57}#lg input[readonly]{opacity:.7}#lg p.aj{margin:14px 0 0;font-size:12.5px}#lg .er{min-height:20px;margin-top:12px;font-size:13.5px;color:#b3261e}";
 document.head.appendChild(st);
 
 function unlock(){document.documentElement.classList.remove("lock");var e=document.getElementById("lg");if(e)e.remove()}
@@ -41,7 +44,10 @@ async function bioEntrar(){var x=await fn("bio_entrar"),o=x.o;o.challenge=toB(o.
   var v=await sb.auth.verifyOtp({token_hash:t.token_hash,type:"magiclink"});if(v.error)throw v.error;lsSet("clinica_bio","1");return v.data.session}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 
-function tela(html){var o=document.getElementById("lg");if(o)o.remove();var d=document.createElement("div");d.id="lg";d.innerHTML=html;document.body.appendChild(d);return d}
+var OLHO='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="rk" d="M4 4l16 16"/></svg>';
+function olhinhos(d){d.querySelectorAll('input[type="password"]').forEach(function(i){var w=document.createElement("div");w.className="pw";i.replaceWith(w);w.appendChild(i);var b=document.createElement("button");b.type="button";b.className="ol";b.innerHTML=OLHO;
+  var p=function(v){i.type=v?"text":"password";b.setAttribute("aria-label",v?"Ocultar senha":"Mostrar senha");b.title=v?"Ocultar senha":"Mostrar senha";b.classList.toggle("v",v)};p(false);b.onclick=function(){p(i.type==="password");i.focus()};i.form.addEventListener("submit",function(){p(false)});w.appendChild(b)})}
+function tela(html){var o=document.getElementById("lg");if(o)o.remove();var d=document.createElement("div");d.id="lg";d.innerHTML=html;document.body.appendChild(d);olhinhos(d);return d}
 var corpo=function(){return new Promise(function(r){if(document.body)r();else document.addEventListener("DOMContentLoaded",r)})};
 async function askLogin(aviso){await corpo();var bio=await bioOk();return new Promise(function(res){
    var d=tela('<form id="lgf" novalidate><h1>Abreu Odonto</h1><p>Entre com o seu e-mail e a sua senha.</p>'+(bio?'<button type="button" id="lgF" class="alt">Entrar com '+bioNome+'</button>':"")+'<label for="lgE">E-mail</label><input id="lgE" type="email" autocomplete="username" inputmode="email" autocapitalize="none" required><label for="lgP">Senha</label><input id="lgP" type="password" autocomplete="current-password" required><button type="submit" id="lgB">Entrar</button><div class="er" id="lgR" role="alert" aria-live="polite">'+H(aviso)+'</div><p class="aj">Primeiro acesso ou esqueceu a senha? Peça um link ao administrador do sistema.</p></form>');
@@ -140,7 +146,7 @@ function makeDB(){
 async function meuAcesso(s){var o=await sb.from("membros").select("*").eq("uid",s.user.id).maybeSingle();if(o.error)throw o.error;return o.data}
 function limpaLocal(){try{["clinica","clinica_rel","clinica_fluxo","clinica_base","clinica_hids","clinica_uid"].forEach(function(k){localStorage.removeItem(k)})}catch(e){}}
 var saindo=false;
-async function sair(){saindo=true;try{if(window.cloudSave)await window.cloudSave()}catch(e){}
+async function sair(){saindo=true;setComo(null);try{if(window.cloudSave)await window.cloudSave()}catch(e){}
   /* encerra só neste aparelho */
   await sb.auth.signOut({scope:"local"});limpaLocal();location.reload()}
 window.sbConnect=async function(){
@@ -156,12 +162,17 @@ window.sbConnect=async function(){
   var ant=lsGet("clinica_uid");
   if(ant!==s.user.id&&(ant||(m.papel==="equipe"&&lsGet("clinica")))){limpaLocal();lsSet("clinica_uid",s.user.id);location.reload();return new Promise(function(){})}
   lsSet("clinica_uid",s.user.id);
-  window.ACESSO={m:m,sb:sb,fn:fn,sair:sair,bioOk:bioOk,bioCadastrar:bioCadastrar,bioErr:bioErr,bioNome:bioNome,bioFeita:function(){return lsGet("clinica_bio")==="1"},
+  var eu=m;
+  if(COMO){var al=null;if(eu.papel!=="equipe"&&COMO!==eu.id){var q=await sb.from("membros").select("*").eq("id",COMO).maybeSingle();al=q.data}
+    if(al&&al.ativo&&(eu.papel==="admin"||al.papel==="equipe"))m=al;else{setComo(null);location.reload();return new Promise(function(){})}}
+  window.ACESSO={m:m,eu:eu,
+    como:async function(id){var o=await sb.rpc("entrar_como",{alvo:id});if(o.error)throw new Error("Não foi possível entrar como esta pessoa.");if(window.cloudSave)await window.cloudSave();setComo(id);location.reload()},
+    voltar:async function(){try{if(window.cloudSave)await window.cloudSave()}catch(e){}setComo(null);location.reload()},sb:sb,fn:fn,sair:sair,bioOk:bioOk,bioCadastrar:bioCadastrar,bioErr:bioErr,bioNome:bioNome,bioFeita:function(){return lsGet("clinica_bio")==="1"},
     pode:function(p){return m.papel==="admin"||(m.papel==="dona"?p!=="acessos":(m.perms||[]).indexOf(p)>=0)}};
   var db=makeDB();window.aplicaAcesso();unlock();
   sb.auth.onAuthStateChange(function(ev){if(ev==="SIGNED_OUT"&&!saindo)location.reload()});
   /* permissões mudaram ou acesso bloqueado */
-  var ass=function(x){return JSON.stringify([x.ativo,x.papel,x.perms,x.com_nome])},a0=ass(m);
-  setInterval(async function(){try{var n=await meuAcesso(s);if(!n||!n.ativo){saindo=true;await sb.auth.signOut({scope:"local"});limpaLocal();location.reload()}else if(ass(n)!==a0){try{await window.cloudSave()}catch(e){}location.reload()}}catch(e){}},60000);
+  var ass=function(x){return JSON.stringify([x.ativo,x.papel,x.perms,x.com_nome])},a0=ass(eu);
+  setInterval(async function(){try{var n=await meuAcesso(s);if(!n||!n.ativo){saindo=true;setComo(null);await sb.auth.signOut({scope:"local"});limpaLocal();location.reload()}else if(ass(n)!==a0){try{await window.cloudSave()}catch(e){}location.reload()}}catch(e){}},60000);
   return db};
 })();
