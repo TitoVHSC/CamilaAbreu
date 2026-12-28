@@ -1,0 +1,185 @@
+-- Equipe, permissões, convites, biometria e registro de alterações.
+-- Pode rodar mais de uma vez.  Não contém dados de pessoas (o cadastro é feito na aba Acessos).
+
+create table if not exists public.membros (
+  id          uuid primary key default gen_random_uuid(),
+  uid         uuid unique references auth.users(id) on delete set null,
+  nome        text not null,
+  tratamento  text,                                   -- como aparece no Home
+  email       text unique,
+  papel       text not null default 'equipe' check (papel in ('admin','dona','equipe')),
+  perms       text[] not null default '{}',
+  com_nome    text,                                   -- nome usado nas comissões
+  ativo       boolean not null default true,
+  foto        text,
+  criado_em   timestamptz not null default now()
+);
+create table if not exists public.convites (
+  hash text primary key, membro_id uuid not null references public.membros(id) on delete cascade,
+  criado_em timestamptz not null default now(), expira_em timestamptz not null, usado_em timestamptz
+);
+create table if not exists public.passkeys (
+  id text primary key, uid uuid not null references auth.users(id) on delete cascade,
+  chave text not null, contador bigint not null default 0, transportes text[], rp_id text not null,
+  criado_em timestamptz not null default now()
+);
+create table if not exists public.desafios (
+  id uuid primary key default gen_random_uuid(), challenge text not null, uid uuid, expira_em timestamptz not null default now()+interval '5 minutes'
+);
+create table if not exists public.ajustes (k text primary key, em timestamptz not null default now());
+create table if not exists public.auditoria (
+  id bigint generated always as identity primary key, at timestamptz not null default now(),
+  uid uuid, nome text not null, email text, acao text not null, area text not null, doc_id text, alvo text, det jsonb not null default '{}'
+);
+create index if not exists auditoria_at on public.auditoria(at desc);
+create index if not exists auditoria_uid on public.auditoria(uid, at desc);
+
+alter table public.membros   enable row level security;
+alter table public.convites  enable row level security;
+alter table public.passkeys  enable row level security;
+alter table public.desafios  enable row level security;
+alter table public.ajustes   enable row level security;
+alter table public.auditoria enable row level security;
+
+revoke all on public.membros, public.convites, public.passkeys, public.desafios, public.ajustes, public.auditoria from anon, authenticated;
+grant usage on schema public to authenticated, service_role;
+grant select on public.membros, public.auditoria to authenticated;
+grant select, insert, update, delete on public.membros, public.convites, public.passkeys, public.desafios to service_role;
+grant select, insert on public.auditoria to service_role;
+revoke truncate, references, trigger on public.docs from anon, authenticated;
+
+create schema if not exists privado;
+grant usage on schema privado to authenticated;
+
+create or replace function privado.papel() returns text language sql stable security definer set search_path='' as
+$$ select papel from public.membros where uid=(select auth.uid()) and ativo $$;
+
+-- A pessoa logada pode alguma destas áreas? admin e dona podem tudo (exceto "acessos", só do admin).
+create or replace function privado.pode(variadic areas text[]) returns boolean language sql stable security definer set search_path='' as
+$$ select coalesce((select case when papel='admin' then true when papel='dona' then not ('acessos'=any(areas)) else perms && areas end
+   from public.membros where uid=(select auth.uid()) and ativo),false) $$;
+
+create or replace function privado.le(c text) returns boolean language sql stable security definer set search_path='' as
+$$ select case c when 'app' then privado.papel() is not null
+  when 'atend' then privado.pode('calc','hist','rel-com','rel-com-all','rel-ven','rel-nf')
+  when 'pend' then privado.pode('calc','pend') when 'rep' then privado.pode('pend','reprov')
+  when 'lead' then privado.pode('leads') when 'rel' then privado.pode('rel-com-all')
+  when 'fluxo' then privado.pode('fluxo') else false end $$;
+create or replace function privado.grava(c text) returns boolean language sql stable security definer set search_path='' as
+$$ select case c when 'app' then privado.pode('cus','indic') when 'atend' then privado.pode('calc','hist','rel-nf') else privado.le(c) end $$;
+revoke all on all functions in schema privado from public;
+grant execute on function privado.papel(), privado.pode(text[]), privado.le(text), privado.grava(text) to authenticated;
+
+-- quem já tinha login vira administrador provisório, para ninguém perder o acesso (só na primeira vez)
+insert into public.membros(uid,nome,email,papel)
+  select id,email,email,'admin' from auth.users where not exists(select 1 from public.membros) on conflict do nothing;
+
+drop policy if exists "equipe le"      on public.docs;
+drop policy if exists "equipe insere"  on public.docs;
+drop policy if exists "equipe altera"  on public.docs;
+drop policy if exists "equipe apaga"   on public.docs;
+create policy "equipe le"     on public.docs for select to authenticated using (privado.le(col));
+create policy "equipe insere" on public.docs for insert to authenticated with check (privado.grava(col));
+create policy "equipe altera" on public.docs for update to authenticated using (privado.grava(col)) with check (privado.grava(col));
+create policy "equipe apaga"  on public.docs for delete to authenticated using (privado.grava(col));
+
+drop policy if exists "membro ve o proprio" on public.membros;
+create policy "membro ve o proprio" on public.membros for select to authenticated using (uid=(select auth.uid()) or (select privado.pode('acessos')));
+drop policy if exists "admin ve registro" on public.auditoria;
+create policy "admin ve registro" on public.auditoria for select to authenticated using ((select privado.pode('acessos')));
+
+create or replace function public.salvar_minha_foto(f text) returns void language plpgsql security definer set search_path='' as $$
+begin
+  if f is null or length(f)>300000 or f !~ '^data:image/jpeg;base64,[A-Za-z0-9+/=]+$' then raise exception 'Foto inválida'; end if;
+  update public.membros set foto=f where uid=auth.uid() and ativo;
+end $$;
+revoke all on function public.salvar_minha_foto(text) from public, anon;
+grant execute on function public.salvar_minha_foto(text) to authenticated;
+
+-- ---------- registro de alterações (feito pelo banco, a partir do login) ----------
+create or replace function privado.arv(v jsonb) returns jsonb language sql immutable set search_path='' as
+$$ select case when jsonb_typeof(v)='array' and jsonb_array_length(v)>0 and not exists(select 1 from jsonb_array_elements(v) e where jsonb_typeof(e)<>'object' or not e ? 'id')
+   then (select jsonb_object_agg(e->>'id',e) from jsonb_array_elements(v) e) else v end $$;
+
+create or replace function privado.dif(a jsonb, b jsonb, pre text default '', prof int default 0) returns jsonb language plpgsql immutable set search_path='' as $$
+declare r jsonb:='{}'; k text; x jsonb; y jsonb; n int:=0;
+begin
+  a:=coalesce(privado.arv(a),'{}'); b:=coalesce(privado.arv(b),'{}');
+  for k in select jsonb_object_keys(a) union select jsonb_object_keys(b) loop
+    x:=a->k; y:=b->k;
+    if pre='' and k in ('savedAt','ts') then continue; end if;
+    if x is distinct from y then
+      n:=n+1; exit when n>40;
+      if prof<3 and jsonb_typeof(privado.arv(x))='object' and jsonb_typeof(privado.arv(y))='object' then
+        r:=r||privado.dif(x,y,pre||k||'›',prof+1);
+      else r:=r||jsonb_build_object(pre||k,jsonb_build_array(left(x#>>'{}',300),left(y#>>'{}',300))); end if;
+    end if;
+  end loop;
+  return r;
+end $$;
+
+create or replace function privado.registra() returns trigger language plpgsql security definer set search_path='' as $$
+declare v_uid uuid:=auth.uid(); m public.membros; c text; i text; d jsonb; ac text; alv text; dt jsonb:='{}'; ult public.auditoria;
+begin
+  if current_setting('app.sem_registro',true)='1' then return null; end if;
+  if tg_op='DELETE' then c:=old.col;i:=old.id;d:=old.data; else c:=new.col;i:=new.id;d:=new.data; end if;
+  select * into m from public.membros where uid=v_uid;
+  alv:=coalesce(nullif(d->>'pac',''),nullif(d->>'n',''),case when c in('rel','fluxo') then i end);
+  if tg_op='UPDATE' then dt:=privado.dif(old.data,new.data); if dt='{}'::jsonb then return null; end if;
+  else dt:=jsonb_strip_nulls(jsonb_build_object('procs',d->'procs','rec',d->'rec','pay',d->'pay','data',coalesce(d->'dv',d->'d'),'obs',nullif(d->'obs','""'::jsonb))); end if;
+  if c='atend' then ac:=case tg_op when 'INSERT' then 'Registrou venda' when 'UPDATE' then 'Alterou venda' else 'Removeu venda do histórico' end;
+  elsif c='pend' then
+    if tg_op='INSERT' then ac:=case when exists(select 1 from public.docs where col='rep' and id=i) then 'Reabriu orçamento' else 'Criou planejamento' end;
+    elsif tg_op='UPDATE' then ac:='Alterou planejamento';
+    elsif exists(select 1 from public.docs where col='rep' and id=i) then return null;
+    elsif exists(select 1 from public.auditoria where uid=v_uid and area='atend' and acao='Registrou venda' and alvo is not distinct from alv and at>now()-interval '30 seconds') then ac:='Fechou planejamento como pago';
+    else ac:='Excluiu planejamento'; end if;
+  elsif c='rep' then
+    if tg_op='INSERT' then ac:='Reprovou orçamento'; elsif tg_op='UPDATE' then ac:='Alterou orçamento reprovado';
+    elsif exists(select 1 from public.docs where col='pend' and id=i) then return null; else ac:='Excluiu orçamento reprovado'; end if;
+  elsif c='lead' then ac:=case tg_op when 'INSERT' then 'Cadastrou lead' when 'UPDATE' then 'Alterou lead' else 'Excluiu lead' end;
+  elsif c='rel' then ac:=case tg_op when 'DELETE' then 'Excluiu relatório arquivado' else 'Arquivou relatório de comissões' end; if tg_op='UPDATE' then dt:='{}'; end if;
+  elsif c='fluxo' then ac:=case tg_op when 'DELETE' then 'Excluiu fluxo do mês' else 'Alterou fluxo do mês' end;
+  else ac:='Alterou configurações'; end if;
+  -- digitação contínua no mesmo item vira um registro só
+  if tg_op='UPDATE' then
+    select * into ult from public.auditoria where uid=v_uid order by id desc limit 1;
+    if ult.id is not null and ult.acao=ac and ult.doc_id=i and ult.at>now()-interval '2 minutes' then
+      update public.auditoria set at=now(), alvo=alv, det=(select coalesce(jsonb_object_agg(k,case when ult.det ? k and dt ? k then jsonb_build_array(ult.det->k->0,dt->k->1) else coalesce(dt->k,ult.det->k) end),'{}')
+        from (select jsonb_object_keys(ult.det) k union select jsonb_object_keys(dt)) q) where id=ult.id;
+      return null;
+    end if;
+  end if;
+  insert into public.auditoria(uid,nome,email,acao,area,doc_id,alvo,det) values(v_uid,coalesce(m.nome,'Sistema'),m.email,ac,c,i,alv,dt);
+  return null;
+end $$;
+drop trigger if exists docs_registro on public.docs;
+create trigger docs_registro after insert or update or delete on public.docs for each row execute function privado.registra();
+
+-- ---------- planejamentos, reprovados e leads passam a ser um registro cada ----------
+create or replace function privado.limpa_config() returns trigger language plpgsql security definer set search_path='' as $$
+begin
+  if new.col='app' and new.id='config' and exists(select 1 from public.ajustes where k='separado') then new.data:=new.data-'pend'-'rep'-'leads'-'hist'; end if;
+  return new;
+end $$;
+drop trigger if exists docs_limpa on public.docs;
+create trigger docs_limpa before insert or update on public.docs for each row execute function privado.limpa_config();
+
+create or replace function public.separar_config() returns void language plpgsql security definer set search_path='' as $$
+declare d jsonb;
+begin
+  if privado.papel() is null then raise exception 'Sem acesso'; end if;
+  select data into d from public.docs where col='app' and id='config' for update;
+  if exists(select 1 from public.ajustes where k='separado') then return; end if;
+  perform set_config('app.sem_registro','1',true);
+  insert into public.docs(col,id,data)
+    select t.c, coalesce(e->>'id',t.c||md5(e::text)), case when e ? 'id' then e else e||jsonb_build_object('id',t.c||md5(e::text)) end
+    from (values('pend','pend'),('rep','rep'),('lead','leads')) t(c,k), jsonb_array_elements(case when jsonb_typeof(d->t.k)='array' then d->t.k else '[]' end) e
+    on conflict do nothing;
+  insert into public.ajustes(k) values('separado');
+  update public.docs set data=data where col='app' and id='config';
+  perform set_config('app.sem_registro','0',true);
+end $$;
+revoke all on function public.separar_config() from public, anon;
+grant execute on function public.separar_config() to authenticated;
+revoke all on function privado.registra(), privado.limpa_config(), privado.dif(jsonb,jsonb,text,int), privado.arv(jsonb) from public;

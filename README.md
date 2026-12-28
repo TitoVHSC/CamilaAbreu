@@ -6,6 +6,8 @@ Todos os aparelhos logados enxergam os mesmos dados, e as alterações aparecem 
 ## Estrutura
 - `index.html` — o aplicativo inteiro
 - `adapter.js` — conexão com o Supabase e tela de login
+- `equipe.js` — perfis de acesso, Home da equipe, aba Acessos e registro de alterações
+- `supabase/equipe.sql` e `supabase/functions/acessos` — permissões, convites, biometria e registro (rode depois do `schema.sql`)
 - `config.js` — **você preenche** com a URL e a chave pública do seu projeto
 - `supabase/schema.sql` — cria a tabela e as regras de segurança
 - `vendor/supabase.js` — biblioteca do Supabase (já incluída)
@@ -17,7 +19,7 @@ Todos os aparelhos logados enxergam os mesmos dados, e as alterações aparecem 
 1. Crie a conta em supabase.com e um **New project** (região *South America – São Paulo*). Guarde a senha do banco.
 2. Menu **SQL Editor → New query**, cole o conteúdo de `supabase/schema.sql` e clique **Run**.
 3. Menu **Authentication → Sign In / Providers → Email** (ou *Settings*): **desligue "Allow new users to sign up"**. Assim ninguém de fora cria conta.
-4. Menu **Authentication → Users → Add user → Create new user**: crie um login para cada pessoa da equipe (e-mail + senha) e marque **Auto Confirm User**.
+4. Crie só o primeiro login em **Authentication → Users → Add user** (com **Auto Confirm User**) e depois rode `supabase/equipe.sql`: ele vira administrador. As demais pessoas são cadastradas na aba **Acessos**, que gera o link para cada uma criar a senha.
 5. Menu **Project Settings → API**: copie a **Project URL** e a chave **anon / publishable**.
    Cole as duas em `config.js`. **Nunca** use a chave `service_role` ou `secret`.
 

@@ -1019,7 +1019,7 @@ function renderHist(){
  if(!S.hist.length){$("#htab").innerHTML='<p class="mu">Nenhum atendimento salvo.</p>';return}
  const tot=S.hist.reduce((a,h)=>a+h.lucro,0);
  $("#htab").innerHTML=`<p class="mu" style="margin-bottom:4px">Toque em uma venda para abrir na calculadora e editar.</p><p class="mu">Lucro líquido acumulado: <b class="${tot>=0?"pos":"neg"}">${R(tot)}</b></p><div style="overflow-x:auto"><table><tr><th>Data</th><th>Paciente</th><th>Procedimentos</th><th>Pgto</th><th>Bruto</th><th>Lucro</th><th></th></tr>`+
- S.hist.map((h,i)=>hq()&&!nmK(h.pac).includes(hq())?"":`<tr data-ho="${i}" tabindex="0" title="Clique para abrir na calculadora"><td>${h.d}</td><td>${h.pac||"-"}</td><td>${h.procs}</td><td>${h.sp&&h.ev?"Entrada "+R(num(h.ev))+" + ":""}${h.pay}${h.brand&&/^(Déb|Créd)/.test(h.pay)?" "+h.brand:""}${h.imp?"":" (s/ imp.)"}</td><td>${R(h.rec)}</td><td class="${h.lucro>=0?"pos":"neg"}">${R(h.lucro)}</td><td><button class="btn" data-h="${i}" aria-label="Excluir venda">✕</button></td></tr>`).join("")+"</table></div>"+(hq()&&!S.hist.some(h=>nmK(h.pac).includes(hq()))?'<p class="mu">Nenhum paciente encontrado.</p>':"");
+ S.hist.map((h,i)=>hq()&&!nmK(h.pac).includes(hq())?"":`<tr data-ho="${i}" tabindex="0" title="Clique para abrir na calculadora"><td>${esc(h.d)}</td><td>${esc(h.pac||"-")}</td><td>${esc(h.procs)}</td><td>${h.sp&&h.ev?"Entrada "+R(num(h.ev))+" + ":""}${esc(h.pay)}${h.brand&&/^(Déb|Créd)/.test(h.pay)?" "+esc(h.brand):""}${h.imp?"":" (s/ imp.)"}</td><td>${R(h.rec)}</td><td class="${h.lucro>=0?"pos":"neg"}">${R(h.lucro)}</td><td><button class="btn" data-h="${i}" aria-label="Excluir venda">✕</button></td></tr>`).join("")+"</table></div>"+(hq()&&!S.hist.some(h=>nmK(h.pac).includes(hq()))?'<p class="mu">Nenhum paciente encontrado.</p>':"");
  document.querySelectorAll("[data-ho]").forEach(t=>{t.onclick=()=>openHist(t.dataset.ho);t.onkeydown=e=>{if(e.key==="Enter"&&e.target===t)openHist(t.dataset.ho)}});
  document.querySelectorAll("[data-h]").forEach(b=>b.onclick=async ev=>{ev.stopPropagation();const e0=S.hist[b.dataset.h];if(!e0||!await askConfirm("Excluir esta venda?","Excluir esta venda do histórico?\n\n"+(e0.pac||"-")+" — "+(e0.d||"")+" — "+R(num(e0.rec))+"\n\nEssa ação não pode ser desfeita."))return;S.hist=S.hist.filter(x=>x.id!==e0.id);localSave();cloudDel(e0);renderHist()});}
 
@@ -1089,7 +1089,7 @@ function applyRemote(c){Object.assign(S,JSON.parse(JSON.stringify(c)));migR(S);m
   if(c&&rs>ls)applyRemote(c)},er);
  DB.collection("atend").orderBy("ts","desc").onSnapshot(async snap=>{if(snap.metadata.fromCache)return;const rem=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data())));
   if(!hdone){hdone=true;const ids=new Set(rem.map(x=>x.id)),base=Date.now();
-   const up=S.hist.map((h,i)=>({id:"m"+(base-i),ts:base-i,...h})).filter(h=>!ids.has(h.id));
+   const up=S.hist.map((h,i)=>({id:"m"+(base-i),ts:base-i,...h})).filter(h=>!ids.has(h.id)&&!(window.sbKnown&&window.sbKnown(h.id)));
    S.hist=rem.concat(up).sort((a,b)=>(b.ts||0)-(a.ts||0));localSave();
    for(const h of up){try{await DB.doc("atend/"+h.id).set(h)}catch(e){}}
   }else{S.hist=rem;localSave()}
@@ -1752,4 +1752,4 @@ window.pdfSave=pdfPreview;
  $("#pvdl").onclick=async()=>{if(PVX)await _pdfSaveRaw(PVX.doc,PVX.fn)};
  document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!m.hidden)close();else if(!$("#clm").hidden)$("#clm").hidden=true}})}
 
-</script></main></body></html>
+</script><script src="equipe.js"></script></main></body></html>
