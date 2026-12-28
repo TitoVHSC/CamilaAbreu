@@ -14,8 +14,11 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-kg]"
 /* ---- Home: o que precisa de atenção ---- */
 var _home=window.renderHome;window.renderHome=function(){_home();if(!$("#hat")){var d=document.createElement("div");d.id="hat";$("#hk").after(d)}
   if(document.body.classList.contains("eqp")){$("#hat").innerHTML="";return}
-  var v=(S.pend||[]).filter(function(x){return ha(cdt(x))>30}),l=(S.leads||[]).filter(function(x){return !x.fu}),m=new Date().toISOString().slice(0,7),sc=S.hist.filter(function(h){return monthOf(h)===m&&!cpfOk(h.cpf)});
-  $("#hat").innerHTML=kp([v.length&&{l:"Planejamentos parados",v:pl(v.length,"orçamento"),s:R(soma(v,function(x){return x.rec}))+" sem retorno há mais de 30 dias",c:"al",go:"pend"},l.length&&{l:"Leads sem acompanhamento",v:pl(l.length,"lead"),s:"toque para ver a lista",c:"al",go:"leads"},sc.length&&{l:"Vendas do mês sem CPF",v:pl(sc.length,"venda"),s:"necessário para emitir a NF",c:"al",go:"rel-nf"}])};
+  var v=(S.pend||[]).filter(function(x){return ha(cdt(x))>30}),c=window.crmResumo?crmResumo():{lem:0,esf:0},m=new Date().toISOString().slice(0,7),sc=S.hist.filter(function(h){return monthOf(h)===m&&!cpfOk(h.cpf)});
+  $("#hat").innerHTML=kp([v.length&&{l:"Planejamentos parados",v:pl(v.length,"orçamento"),s:R(soma(v,function(x){return x.rec}))+" sem retorno há mais de 30 dias",c:"al",go:"pend"},c.lem&&{l:"Lembretes do CRM",v:pl(c.lem,"lembrete"),s:"para hoje ou atrasados",c:"al",go:"leads"},c.esf&&{l:"Leads esfriando",v:pl(c.esf,"lead"),s:"sem contato há 7 dias ou mais",c:"al",go:"leads"},sc.length&&{l:"Vendas do mês sem CPF",v:pl(sc.length,"venda"),s:"necessário para emitir a NF",c:"al",go:"rel-nf"}])};
+
+/* os dados chegam depois da tela: atualiza o Home quando ele estiver aberto */
+["updPend","renderInds"].forEach(function(f){var o=window[f],t;window[f]=function(){var r=o.apply(this,arguments);clearTimeout(t);t=setTimeout(function(){if(!$("#home").classList.contains("hide"))window.renderHome()},30);return r}});
 
 /* ---- Planejamentos ---- */
 var F={p:"rec",h:"mes",hn:60};
@@ -66,11 +69,6 @@ $("#rlucro").onchange=function(){window.renderRel()};
 var _nf=window.renderNF;window.renderNF=function(){_nf();var g=nfGroups(),sc=g.filter(function(o){return !cpfOk(o.cpf)});antes($("#nftab"),"nkp",g.length?kp([{l:"Total a emitir",v:R(soma(g,function(o){return o.tot})),s:pl(g.length,"paciente"),c:"m"},{l:"Sem CPF válido",v:pl(sc.length,"paciente"),s:sc.length?"complete antes de enviar ao contador":"tudo certo",c:sc.length?"al":""}]):"")};
 $("#nfq").oninput=function(){renderNF()};
 
-/* ---- Leads ---- */
-var _le=window.renderLeads;window.renderLeads=function(){_le();var L=S.leads||[],el=$("#leads");if(!L.length||!el.firstElementChild)return;var f=L.filter(function(x){return x.fu}).length,m=mes(0),nv=L.filter(function(x){return(x.d||"").slice(0,7)===m}).length,d=document.createElement("div"),p=el.querySelector(".card>p.mu");
-  d.innerHTML=kp([{l:"Sem acompanhamento",v:pl(L.length-f,"lead"),s:L.length-f?"precisam de contato":"todos em dia",c:L.length-f?"al":""},{l:"Acompanhados",v:Math.round(f/L.length*100)+"%",s:f+" de "+L.length},{l:"Novos neste mês",v:nv}]);el.prepend(d);if(p)p.remove();
-  el.querySelectorAll(".lead").forEach(function(r){var b=r.querySelector("[data-le]"),x=b&&L.find(function(q){return q.id===b.dataset.le}),t=x&&String(x.t||"").replace(/\D/g,"");if(!t||t.length<10)return;var a=document.createElement("a");a.className="btn";a.target="_blank";a.rel="noopener noreferrer";a.href="https://wa.me/"+(t.length<=11?"55":"")+t;a.textContent="WhatsApp";a.setAttribute("aria-label","Abrir WhatsApp de "+x.n);a.style.cssText="text-decoration:none;color:inherit;display:inline-flex;align-items:center";b.before(a)})};
-
 /* ---- Custo por procedimento ---- */
 function mini(p,k){var h=$("#pc"+k+" .phd");if(!h)return;var K=pkpi(p),m=h.querySelector(".pmini");if(!m){m=document.createElement("span");m.className="pmini";h.querySelector(".ptt").after(m)}m.innerHTML=K.pr?"<b>"+R(K.pr)+'</b><span class="'+(K.lu>=0?"pos":"neg")+'">margem '+K.mg.toFixed(0)+"%</span>":"<b>—</b>sem preço"}
 var _cus=window.renderCustos,cq="";window.renderCustos=function(){_cus();ALL.forEach(mini);var g=$("#ctab .pgrid");if(!g)return;var d=document.createElement("div");d.className="srch";d.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Buscar procedimento" aria-label="Buscar procedimento" autocomplete="off">';g.before(d);
@@ -91,7 +89,7 @@ var _r2=window.renderRel;window.renderRel=function(){_r2();document.querySelecto
 /* ---- Celular: barra de navegação embaixo ---- */
 var ic={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',calc:'<path d="M12 5v14M5 12h14"/>',pend:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',hist:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',leads:'<path d="M3 5h18l-7 8v6l-4-2v-4z"/>',fluxo:'<path d="M4 8h14l-3-3M20 16H6l3 3"/>',mais:'<path d="M4 6h16M4 12h16M4 18h16"/>'},sv=function(k){return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ic[k]+"</svg>"};
 window.montaTabs=function(pode){var t=$("#tabs");if(!t){t=document.createElement("div");t.id="tabs";t.setAttribute("role","navigation");t.setAttribute("aria-label","Navegação rápida");document.body.appendChild(t)}
-  var l=[["home","Home"],["pend","Planejar"],["calc","Vender"],["hist","Histórico"],["leads","Leads"],["fluxo","Fluxo"]].filter(function(x){return pode(x[0])});if(pode("calc"))l=l.filter(function(x){return x[0]!=="fluxo"&&x[0]!=="leads"});l=l.slice(0,4);
+  var l=[["home","Home"],["pend","Planejar"],["calc","Vender"],["hist","Histórico"],["leads","CRM"],["fluxo","Fluxo"]].filter(function(x){return pode(x[0])});if(pode("calc"))l=l.filter(function(x){return x[0]!=="fluxo"&&x[0]!=="leads"});l=l.slice(0,4);
   t.innerHTML=l.map(function(x){return'<button type="button" data-t="'+x[0]+'"'+(x[0]==="calc"?' class="vd"':"")+">"+(x[0]==="calc"?"<i>"+sv("calc")+"</i>":sv(x[0]))+"<span>"+x[1]+"</span>"+(x[0]==="pend"?"<em></em>":"")+"</button>"}).join("")+'<button type="button" data-t="mais">'+sv("mais")+"<span>Menu</span></button>";
   t.querySelectorAll("button").forEach(function(b){b.onclick=function(){if(b.dataset.t==="mais"){sbSet(true);return}go(b.dataset.t);scrollTo({top:0})}});marca();conta()};
 function marca(){var a=$('#topnav [data-go][aria-current="page"]'),v=a&&a.dataset.go,ach=false;document.querySelectorAll("#tabs button").forEach(function(b){var o=b.dataset.t===v;ach=ach||o;b.classList.toggle("on",o)});var m=$('#tabs [data-t="mais"]');if(m)m.classList.toggle("on",!ach)}
