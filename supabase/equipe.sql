@@ -154,7 +154,7 @@ begin
   elsif c='rep' then
     if tg_op='INSERT' then ac:='Reprovou orçamento'; elsif tg_op='UPDATE' then ac:='Alterou orçamento reprovado';
     elsif exists(select 1 from public.docs where col='pend' and id=i) then return null; else ac:='Excluiu orçamento reprovado'; end if;
-  elsif c='lead' then ac:=case tg_op when 'INSERT' then 'Cadastrou lead' when 'UPDATE' then 'Alterou lead' else 'Excluiu lead' end;
+  elsif c='lead' then ac:=case when tg_op='INSERT' then 'Cadastrou lead' when tg_op='DELETE' then 'Excluiu lead' when dt ? 'et' then 'Moveu lead no funil' else 'Alterou lead' end;
   elsif c='rel' then ac:=case tg_op when 'DELETE' then 'Excluiu relatório arquivado' else 'Arquivou relatório de comissões' end; if tg_op='UPDATE' then dt:='{}'; end if;
   elsif c='fluxo' then ac:=case tg_op when 'DELETE' then 'Excluiu fluxo do mês' else 'Alterou fluxo do mês' end;
   else ac:='Alterou configurações'; end if;
@@ -200,3 +200,13 @@ end $$;
 revoke all on function public.separar_config() from public, anon;
 grant execute on function public.separar_config() to authenticated;
 revoke all on function privado.registra(), privado.limpa_config(), privado.dif(jsonb,jsonb,text,int), privado.arv(jsonb) from public;
+
+-- quando a pessoa cria o login, o histórico antigo dela (mesmo e-mail) passa a apontar para ele
+create or replace function privado.liga_historico() returns trigger language plpgsql security definer set search_path='' as $$
+begin
+  if new.uid is not null and new.uid is distinct from old.uid and new.email is not null then update public.auditoria set uid=new.uid where email=new.email; end if;
+  return null;
+end $$;
+revoke all on function privado.liga_historico() from public;
+drop trigger if exists membros_historico on public.membros;
+create trigger membros_historico after update of uid on public.membros for each row execute function privado.liga_historico();

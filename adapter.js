@@ -42,6 +42,8 @@ async function bioEntrar(){var x=await fn("bio_entrar"),o=x.o;o.challenge=toB(o.
   var c=await navigator.credentials.get({publicKey:o}),p=c.response;
   var t=await fn("bio_confirmar",{id:x.id,r:{id:c.id,rawId:toS(c.rawId),type:c.type,clientExtensionResults:c.getClientExtensionResults(),authenticatorAttachment:c.authenticatorAttachment||undefined,response:{clientDataJSON:toS(p.clientDataJSON),authenticatorData:toS(p.authenticatorData),signature:toS(p.signature),userHandle:p.userHandle?toS(p.userHandle):undefined}}});
   var v=await sb.auth.verifyOtp({token_hash:t.token_hash,type:"magiclink"});if(v.error)throw v.error;lsSet("clinica_bio","1");return v.data.session}
+/* sessões de um banco anterior não servem mais */
+try{var atual="sb-"+new URL(url).hostname.split(".")[0]+"-";Object.keys(localStorage).forEach(function(k){if(/^sb-[a-z0-9]+-auth-token/.test(k)&&k.indexOf(atual)!==0)localStorage.removeItem(k)})}catch(e){}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 
 var OLHO='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="rk" d="M4 4l16 16"/></svg>';
@@ -147,7 +149,7 @@ function makeDB(){
   document.addEventListener("visibilitychange",function(){if(!document.hidden&&(!vivo||Date.now()-ult>15000)){ult=Date.now();tudo()}});
   return{doc:function(p){return p==="app/config"?cfgDoc:docRef(p)},collection:function(c){return colRef(c)}}}
 
-function uidGuardado(){try{var k=Object.keys(localStorage).find(function(x){return /^sb-.+-auth-token$/.test(x)}),v=k&&JSON.parse(localStorage.getItem(k));return v&&v.refresh_token&&v.user?v.user.id:null}catch(e){return null}}
+function uidGuardado(){try{var v=JSON.parse(localStorage.getItem("sb-"+new URL(url).hostname.split(".")[0]+"-auth-token")||"null");return v&&v.refresh_token&&v.user?v.user.id:null}catch(e){return null}}
 async function meuAcesso(s){var o=await sb.from("membros").select("*").eq("uid",s.user.id).maybeSingle();if(o.error)throw o.error;return o.data}
 function limpaLocal(){try{["clinica","clinica_rel","clinica_fluxo","clinica_base","clinica_hids","clinica_uid","clinica_eu","clinica_log","clinica_fotoq"].forEach(function(k){localStorage.removeItem(k)})}catch(e){}}
 var saindo=false;
