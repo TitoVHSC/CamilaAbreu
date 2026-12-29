@@ -2,7 +2,7 @@
 
 -- As permissões passam a ser calculadas uma vez por consulta, e não uma vez por registro.
 create or replace function privado.areas(w boolean) returns text[] language sql stable security definer set search_path='' as
-$$ select coalesce(array_agg(c),'{}') from unnest(array['app','atend','pend','rep','lead','rel','fluxo','orto']) c where case when w then privado.grava(c) else privado.le(c) end $$;
+$$ select coalesce(array_agg(c),'{}') from unnest(array['app','atend','pend','rep','lead','rel','fluxo','orto','evol']) c where case when w then privado.grava(c) else privado.le(c) end $$;
 revoke all on function privado.areas(boolean) from public;
 grant execute on function privado.areas(boolean) to authenticated;
 alter policy "equipe le"     on public.docs using (col = any((select privado.areas(false))::text[]));

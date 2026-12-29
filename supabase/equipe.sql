@@ -71,6 +71,7 @@ $$ select case c when 'app' then privado.papel() is not null and not privado.so_
   when 'pend' then privado.pode('calc','pend') when 'rep' then privado.pode('pend','reprov')
   when 'lead' then privado.pode('leads') when 'rel' then privado.pode('rel-com-all')
   when 'orto' then privado.pode('orto','calc','rel-com','rel-com-all','fluxo')
+  when 'evol' then privado.pode('orto','orto-resp')
   when 'fluxo' then privado.pode('fluxo') else false end $$;
 create or replace function privado.grava(c text) returns boolean language sql stable security definer set search_path='' as
 $$ select case c when 'app' then privado.pode('cus','indic') when 'atend' then privado.pode('calc','hist','rel-nf','orto') when 'orto' then privado.pode('orto','calc') else privado.le(c) end $$;
@@ -163,6 +164,8 @@ begin
     elsif exists(select 1 from public.docs where col='pend' and id=i) then return null; else ac:='Excluiu orçamento reprovado'; end if;
   elsif c='lead' then ac:=case when tg_op='INSERT' then 'Cadastrou lead' when tg_op='DELETE' then 'Excluiu lead' when coalesce((new.data->'wm'->>'ts')::numeric,0)>coalesce((old.data->'wm'->>'ts')::numeric,0) then 'Enviou WhatsApp' when dt ? 'et' then 'Moveu lead no funil' else 'Alterou lead' end;
   elsif c='orto' then ac:=case when tg_op='DELETE' then 'Excluiu ortodontia' when d->>'st'='ativo' and (tg_op='INSERT' or old.data->>'st'='proposta') then 'Fechou contrato de ortodontia' when tg_op='INSERT' then 'Criou proposta de ortodontia' when dt ? 'st' and d->>'st'='cancelado' then 'Cancelou ortodontia' when dt ? 'st' and d->>'st'='reprovada' then 'Reprovou proposta de ortodontia' else 'Alterou ortodontia' end;
+  elsif c='evol' and d->>'tp'='arq' then ac:=case tg_op when 'INSERT' then 'Anexou arquivo na ficha' when 'UPDATE' then 'Alterou arquivo da ficha' else 'Excluiu arquivo da ficha' end; dt:=jsonb_build_object('rot',coalesce(d->>'rot',''));
+  elsif c='evol' then ac:=case tg_op when 'INSERT' then 'Registrou evolução clínica' when 'UPDATE' then 'Alterou evolução clínica' else 'Excluiu evolução clínica' end; dt:=jsonb_build_object('rot',coalesce(d->>'rot','')); -- sem o conteúdo clínico
   elsif c='rel' then ac:=case tg_op when 'DELETE' then 'Excluiu relatório arquivado' else 'Arquivou relatório de comissões' end; if tg_op='UPDATE' then dt:='{}'; end if;
   elsif c='fluxo' then ac:=case tg_op when 'DELETE' then 'Excluiu fluxo do mês' else 'Alterou fluxo do mês' end;
   else ac:='Alterou configurações'; end if;
@@ -235,3 +238,11 @@ begin
 end $$;
 revoke all on function public.agenda_orto() from public, anon;
 grant execute on function public.agenda_orto() to authenticated;
+
+-- raio-X, fotos e documentos da ficha de ortodontia: armazenamento privado, até 20 MB por arquivo
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values('orto','orto',false,20971520,array['application/pdf','image/png','image/jpeg','image/webp']) on conflict (id) do nothing;
+drop policy if exists "orto le arquivos" on storage.objects; drop policy if exists "orto envia arquivos" on storage.objects; drop policy if exists "orto apaga arquivos" on storage.objects;
+create policy "orto le arquivos" on storage.objects for select to authenticated using (bucket_id='orto' and (select privado.pode('orto','orto-resp')));
+create policy "orto envia arquivos" on storage.objects for insert to authenticated with check (bucket_id='orto' and (select privado.pode('orto','orto-resp')));
+create policy "orto apaga arquivos" on storage.objects for delete to authenticated using (bucket_id='orto' and (select privado.pode('orto','orto-resp')));
