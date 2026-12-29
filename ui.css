@@ -141,3 +141,5 @@ body.wcrm main{max-width:1500px!important}
 
 @media(min-width:901px){.cl{flex-basis:300px}}.bav .sl{padding:3px 9px;font-size:12px;white-space:nowrap;max-width:100%;box-sizing:border-box}.lp b.sv{font-weight:500;font-size:14px;color:var(--mu)}
 .bav{grid-template-columns:minmax(0,1fr)}.bav.vaz{width:auto}.bav .sl{font-size:11.5px;padding:3px 8px;gap:4px}
+
+.inf .mw{color:#17693a;font-weight:700;align-items:flex-start;flex-basis:100%}.inf .mw svg{flex:none;margin-top:2px}html[data-theme="dark"] .mw{color:#8fd3a6!important}.mw{display:inline-flex;gap:5px;color:#17693a;font-size:13px;font-weight:700}

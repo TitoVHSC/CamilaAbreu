@@ -154,7 +154,7 @@ begin
   elsif c='rep' then
     if tg_op='INSERT' then ac:='Reprovou orçamento'; elsif tg_op='UPDATE' then ac:='Alterou orçamento reprovado';
     elsif exists(select 1 from public.docs where col='pend' and id=i) then return null; else ac:='Excluiu orçamento reprovado'; end if;
-  elsif c='lead' then ac:=case when tg_op='INSERT' then 'Cadastrou lead' when tg_op='DELETE' then 'Excluiu lead' when dt ? 'et' then 'Moveu lead no funil' else 'Alterou lead' end;
+  elsif c='lead' then ac:=case when tg_op='INSERT' then 'Cadastrou lead' when tg_op='DELETE' then 'Excluiu lead' when coalesce((new.data->'wm'->>'ts')::numeric,0)>coalesce((old.data->'wm'->>'ts')::numeric,0) then 'Enviou WhatsApp' when dt ? 'et' then 'Moveu lead no funil' else 'Alterou lead' end;
   elsif c='rel' then ac:=case tg_op when 'DELETE' then 'Excluiu relatório arquivado' else 'Arquivou relatório de comissões' end; if tg_op='UPDATE' then dt:='{}'; end if;
   elsif c='fluxo' then ac:=case tg_op when 'DELETE' then 'Excluiu fluxo do mês' else 'Alterou fluxo do mês' end;
   else ac:='Alterou configurações'; end if;
