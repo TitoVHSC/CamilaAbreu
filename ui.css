@@ -162,3 +162,4 @@ body.wcrm main{max-width:1500px!important}
 #ovF .sw{flex-wrap:wrap}#ovF .sw .btn{flex:1 1 auto;min-width:64px}.orw a.btn,.fac a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.crmj.ortj.larga .mbox{max-width:760px}.oc .btn.mini,.oc .lkb{margin-left:auto}
 @media(max-width:640px){.otn .sgm{display:grid;grid-template-columns:repeat(3,1fr)}.otn .sgm button{padding:0 6px}}
 .og{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.oc small{width:58px}.oc .btn.mini{padding:0 10px}@media(max-width:640px){.og{grid-template-columns:1fr}.oc{gap:6px}.oc .tg{padding:5px 8px}}
+.oen .obr{flex:1 1 200px;max-width:300px}@media(max-width:640px){.oen .obr{flex:1 1 100%;max-width:none}}
