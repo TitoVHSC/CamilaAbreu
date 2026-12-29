@@ -237,7 +237,7 @@ async function pdfResp(l){var L=comResp(l,V.m),P=await pdfStart("portrait","Comi
 var SO=function(){return pode("orto-resp")&&!pode("orto")},RS={l:[],ok:false,er:""},VS2="ag";
 async function buscaResp(){try{var o=await ACESSO.sb.rpc("agenda_orto");if(o.error)throw o.error;RS.l=o.data.lista||[];RS.g=o.data.regras||{};RS.ok=true;RS.er=""}catch(e){RS.er="Não foi possível carregar. Confira a internet."}pinta()}
 setInterval(function(){if(!document.hidden&&window.ACESSO&&SO())buscaResp()},60000);document.addEventListener("visibilitychange",function(){if(!document.hidden&&window.ACESSO&&SO())buscaResp()});
-var btEx=function(c,s){return'<div class="b"><button type="button" class="btn p" data-ex="'+E(c)+"|"+E(s)+'" aria-label="Segure para executar"><span>Segure para executar</span></button></div>'};
+var btEx=function(c,s){return'<div class="b"><button type="button" class="btn p" data-ex="'+E(c)+"|"+E(s)+'" aria-label="Executar, segure para confirmar"><span>Executar</span></button></div>'};
 /* botão de segurar: 0,8 s com o dedo, o mouse ou a tecla; toque rápido só avisa */
 (function(){var b=null,t=null,fez=false,usou=false;var solta=function(){clearTimeout(t);if(b)b.classList.remove("seg");b=null},pega=function(x){solta();fez=false;usou=true;b=x;x.classList.add("seg");t=setTimeout(function(){var q=x.dataset.ex.split("|");fez=true;solta();evolui(q[0],q[1],null,true)},800)},alvo=function(e){return e.target.closest&&e.target.closest("[data-ex]")};
   document.addEventListener("pointerdown",function(e){var x=alvo(e);if(x&&e.button===0)pega(x)});["pointerup","pointercancel","blur"].forEach(function(v){window.addEventListener(v,solta)});document.addEventListener("pointerout",function(e){if(b&&alvo(e)===b&&!b.contains(e.relatedTarget))solta()});
