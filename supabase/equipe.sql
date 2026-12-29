@@ -246,3 +246,26 @@ drop policy if exists "orto le arquivos" on storage.objects; drop policy if exis
 create policy "orto le arquivos" on storage.objects for select to authenticated using (bucket_id='orto' and (select privado.pode('orto','orto-resp')));
 create policy "orto envia arquivos" on storage.objects for insert to authenticated with check (bucket_id='orto' and (select privado.pode('orto','orto-resp')));
 create policy "orto apaga arquivos" on storage.objects for delete to authenticated using (bucket_id='orto' and (select privado.pode('orto','orto-resp')));
+
+-- conclui um atendimento de ortodontia: grava a evolução e marca a consulta como realizada, na mesma operação
+create or replace function public.executar_orto(p_cid text, p_sid text, p_dia date, p_ev jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
+declare c jsonb; s jsonb; i int; q text; r jsonb;
+begin
+  if not privado.pode('orto-resp','orto') then raise exception 'Sem permissão'; end if;
+  if p_dia is null or p_dia>(now() at time zone 'America/Sao_Paulo')::date then raise exception 'Informe uma data até hoje.'; end if;
+  select data into c from public.docs where col='orto' and id=p_cid for update;
+  if c is null or c->>'st'<>'ativo' then raise exception 'Este tratamento não está ativo.'; end if;
+  select x.v,(x.n-1)::int into s,i from jsonb_array_elements(c->'ses') with ordinality x(v,n) where x.v->>'id'=p_sid;
+  if s is null then raise exception 'Atendimento não encontrado.'; end if;
+  if s ? 'ok' then raise exception 'Este atendimento já foi executado.'; end if;
+  if s->'ag' is null then raise exception 'Este atendimento não está agendado.'; end if;
+  if s->>'t'='i' and exists(select 1 from jsonb_array_elements(c->'par') p where p->>'t'='i' and p->>'pg' is null) then raise exception 'A instalação ainda não foi liberada.'; end if;
+  if jsonb_typeof(p_ev)<>'object' or coalesce(p_ev->>'id','') !~ '^e[0-9a-z]{8,40}$' or length(p_ev::text)>20000 then raise exception 'Evolução inválida.'; end if;
+  select nome into q from public.membros where uid=auth.uid() and ativo;
+  r:=p_ev||jsonb_build_object('cid',p_cid,'sid',p_sid,'pac',c->'pac','dt',p_dia::text,'by',q);
+  insert into public.docs(col,id,data) values('evol',r->>'id',r);
+  update public.docs set data=jsonb_set(c,array['ses',i::text,'ok'],to_jsonb(p_dia::text)),updated_at=now() where col='orto' and id=p_cid;
+  return r;
+end $$;
+revoke all on function public.executar_orto(text,text,date,jsonb) from public, anon;
+grant execute on function public.executar_orto(text,text,date,jsonb) to authenticated;
