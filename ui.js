@@ -9,12 +9,12 @@ function kp(l){return'<div class="kp">'+l.filter(Boolean).map(function(x){var t=
 function antes(ref,id,html){var e=document.getElementById(id);if(!e){e=document.createElement("div");e.id=id;ref.before(e)}e.innerHTML=html;return e}
 function chips(l,at,cb,e){var d=document.createElement("div");d.className="fch2";d.setAttribute("role","group");l.forEach(function(x){var b=document.createElement("button");b.type="button";b.className="btn"+(x[0]===at?" on":"");b.setAttribute("aria-pressed",String(x[0]===at));b.textContent=x[1];b.onclick=function(){cb(x[0])};d.appendChild(b)});e.appendChild(d)}
 function barras(l,fmt){var m=Math.max.apply(null,l.map(function(x){return x[1]}).concat(1));return'<div class="br">'+l.map(function(x){return"<div><span>"+E(x[0])+'</span><div><i style="width:'+(x[1]/m*100).toFixed(1)+'%"></i></div><b>'+(fmt||R)(x[1])+"</b></div>"}).join("")+"</div>"}
-document.addEventListener("click",function(e){var b=e.target.closest("[data-kg]");if(b){go(b.dataset.kg);scrollTo({top:0})}});
+document.addEventListener("click",function(e){var b=e.target.closest("[data-kg]");if(b){if(b.dataset.kg==="hist"){F.h="mes";F.t="";F.hn=60;$("#hsq").value=""}go(b.dataset.kg);scrollTo({top:0})}});
 
 /* ---- Home: o que precisa de atenção ---- */
-var _home=window.renderHome;window.renderHome=function(){_home();if(!$("#hat")){var d=document.createElement("div");d.id="hat";$("#hk").after(d)}
+var _home=window.renderHome;window.renderHome=function(){_home();if(!$("#hat")){var d=document.createElement("div");d.id="hat";$("#hdia").after(d)}
   if(document.body.classList.contains("eqp")){$("#hat").innerHTML="";return}
-  var v=(S.pend||[]).filter(function(x){return ha(cdt(x))>30}),c=window.crmResumo?crmResumo():{lem:0,esf:0},m=new Date().toISOString().slice(0,7),sc=S.hist.filter(function(h){return monthOf(h)===m&&!cpfOk(h.cpf)});
+  var v=(S.pend||[]).filter(function(x){return ha(cdt(x))>30}),c=window.crmResumo?crmResumo():{lem:0,esf:0},m=new Date().toISOString().slice(0,7),sc=S.hist.filter(function(h){return monthOf(h)===m&&comNF(h)&&!cpfOk(h.cpf)});
   $("#hat").innerHTML=kp([v.length&&{l:"Planejamentos parados",v:pl(v.length,"orçamento"),s:R(soma(v,function(x){return x.rec}))+" sem retorno há mais de 30 dias",c:"al",go:"pend"},c.env&&{l:"Lembretes de avaliação",v:pl(c.env,"paciente"),s:"avise pelo WhatsApp com um toque",c:"al",go:"leads"},c.lem&&{l:"Lembretes do CRM",v:pl(c.lem,"lembrete"),s:"para hoje ou atrasados",c:"al",go:"leads"},c.esf&&{l:"Leads esfriando",v:pl(c.esf,"lead"),s:"sem contato há 7 dias ou mais",c:"al",go:"leads"},sc.length&&{l:"Vendas do mês sem CPF",v:pl(sc.length,"venda"),s:"necessário para emitir a NF",c:"al",go:"rel-nf"}])};
 
 /* os dados chegam depois da tela: atualiza o Home quando ele estiver aberto */
@@ -80,7 +80,7 @@ if($("#ctab .pcard"))renderCustos();
 {var bar=$("#calc .actbar"),lv=document.createElement("div");lv.className="liv";lv.setAttribute("aria-live","off");bar.prepend(lv);
  var ao=function(){var o={};try{o=JSON.parse($("#out").dataset.s||"{}")}catch(e){}if(!(n(o.rec)>0)){lv.innerHTML="";return}var p=$("#pay").value,q=n(o.np)||1;lv.innerHTML="<b>"+R(n(o.ev)+n(o.maq))+"</b><span>"+(n(o.ev)>0?"entrada de "+R(n(o.ev))+" + ":"")+(q>1?q+"x de "+R(n(o.maq)/q):n(o.ev)>0?R(n(o.maq)):"à vista")+" · "+E(p)+"</span>"};
  var cb=document.createElement("button");cb.type="button";cb.id="cbar";cb.hidden=true;$("#calc").appendChild(cb);var perto=false,at=function(){cb.hidden=perto||!lv.firstChild;if(lv.firstChild)cb.innerHTML="<span><b>"+lv.querySelector("b").textContent+"</b>"+E(lv.querySelector("span").textContent)+"</span><i>Fechar venda ↓</i>"};
- cb.onclick=function(){bar.scrollIntoView({block:"end",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})};if(window.IntersectionObserver)new IntersectionObserver(function(e){perto=e[0].isIntersecting;at()}).observe(bar);new MutationObserver(at).observe(lv,{childList:true});
+ cb.onclick=function(){if(window.vendePasso)vendePasso(4);bar.scrollIntoView({block:"end",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})};if(window.IntersectionObserver)new IntersectionObserver(function(e){perto=e[0].isIntersecting;at()}).observe(bar);new MutationObserver(at).observe(lv,{childList:true});
  new MutationObserver(ao).observe($("#out"),{attributes:true,attributeFilter:["data-s"]});ao()}
 
 /* ---- Celular: tabelas dos relatórios em fichas ---- */

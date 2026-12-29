@@ -269,3 +269,19 @@ begin
 end $$;
 revoke all on function public.executar_orto(text,text,date,jsonb) from public, anon;
 grant execute on function public.executar_orto(text,text,date,jsonb) to authenticated;
+
+-- comemoração da meta no acesso da dentista de ortodontia: só diz se bateu, sem nenhum valor
+create or replace function public.meta_batida() returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare d date:=(now() at time zone 'America/Sao_Paulo')::date; m text:=to_char(d,'YYYY-MM'); c jsonb; meta numeric; u int; vd numeric; vm numeric;
+begin
+  if not exists(select 1 from public.membros where uid=(select auth.uid()) and ativo) then raise exception 'Sem permissão'; end if;
+  select data into c from public.docs where col='app' and id='config';
+  meta:=coalesce(nullif(c->'metas'->>m,'')::numeric,0);
+  if meta<=0 then select coalesce(sum(coalesce(nullif(c->'hc'->(x->>'id')->>'meta','')::numeric,0)),0) into meta from jsonb_array_elements(case when jsonb_typeof(c->'chairs')='array' then c->'chairs' else '[{"id":"c1"},{"id":"c2"}]' end) x; end if;
+  if meta<=0 then return jsonb_build_object('dia',false,'mes',false); end if;
+  select count(*) into u from generate_series(date_trunc('month',d),date_trunc('month',d)+interval '1 month -1 day',interval '1 day') g where extract(isodow from g)<6;
+  select coalesce(sum((data->>'rec')::numeric) filter (where data->>'dv'=d::text),0),coalesce(sum((data->>'rec')::numeric),0) into vd,vm from public.docs where col='atend' and left(data->>'dv',7)=m;
+  return jsonb_build_object('dia',vd>=round(meta/u,2),'mes',vm>=meta);
+end $$;
+revoke all on function public.meta_batida() from public, anon;
+grant execute on function public.meta_batida() to authenticated;

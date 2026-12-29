@@ -1,0 +1,82 @@
+/* Tela Vender: coluna dos procedimentos, atalhos, vendedor pelo login e lista do que falta. Só apresenta: cálculos e gravação continuam no sistema. */
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)},E=esc,vg=$("#vg"),vr=$("#vgr"),calmo=matchMedia("(prefers-reduced-motion:reduce)");
+
+/* ---- vendedor: quem está logado. Só a proprietária e o administrador escolhem outra pessoa ---- */
+var eu=function(){return window.ACESSO?ACESSO.m:null};
+window.vendTrava=function(){var m=eu();return !!m&&m.papel==="equipe"};
+window.vendNome=function(){var m=eu();return m&&m.com_nome||""};
+function poeVen(n){var s=$("#ven");if(n&&![].some.call(s.options,function(o){return o.value===n}))s.add(new Option(n,n));s.value=n||""}
+function vend(novo){var t=vendTrava(),n=vendNome(),s=$("#ven");if(novo)poeVen(n);s.disabled=t;var e=$("#venN");e.hidden=!t;if(t)e.textContent=s.value===n&&n?"Preenchido pelo seu login.":s.value?"Vendedor já registrado neste orçamento.":"Seu login não tem nome nas comissões."}
+window.vendInicia=function(){if(!editHist&&!editPend&&!$("#ven").value)vend(true);else vend()};
+var _ri=window.renderIndSel;window.renderIndSel=function(){var v=$("#ven").value;_ri.apply(this,arguments);if(v)poeVen(v);vendInicia()};
+var _rs=window.resetSale;window.resetSale=function(){var r=_rs.apply(this,arguments);vend(true);VIU={};if(window.vendePasso)vendePasso(1,true);$("#pacA").hidden=true;atalhos();sinc();return r};
+["openPend","openHist"].forEach(function(f){var o=window[f];window[f]=function(id,obj){var r=o.apply(this,arguments),v=obj?obj.ven:editPend?((S.pend||[]).find(function(x){return x.id===editPend})||{}).ven:editHist?((S.hist||[]).find(function(x){return x.id===editHist})||{}).ven:"";
+  if(v&&$("#ven").value!==v){poeVen(v);calc()}/* orçamento sem vendedor: assume quem está fechando; venda já fechada não muda de dono */
+  if(editPend&&!v&&vendTrava()){poeVen(vendNome());calc()}vend();VIU={1:1,2:1,3:1};vendePasso(4,true);sinc();return r}});
+$("#clyes").addEventListener("click",function(){if(vendTrava()&&!editHist&&!editPend){vend(true);calc()}});
+
+/* ---- procedimentos: a coluna da direita abre ao adicionar ---- */
+var qtd=0,VIU={},AT=1;
+function abre(){var o=lines.length>0;if(vg.classList.contains("on")!==o){vg.classList.toggle("on",o);vr.inert=!o}}
+var _rl=window.renderLines;window.renderLines=function(){var r=_rl.apply(this,arguments);abre();
+  if(lines.length===qtd+1&&qtd>0&&!calmo.matches){var u=$("#lines>.row:last-of-type");if(u)u.classList.add("nw")}qtd=lines.length;
+  document.querySelectorAll("#lines [data-us]").forEach(function(b){b.onclick=function(){var l=lines[b.dataset.us],v=Math.round(sug(lineCost(l),$("#pay").value,l.p)*100)/100;if(!(v>0))return;l.v=v;l.manual=true;renderLines();var n=$('#lines [data-us="'+b.dataset.us+'"]');if(n)n.focus({preventScroll:true})}});return r};
+var largo=function(){return matchMedia("(min-width:1101px)").matches};
+function foca(){var l=$("#lines>.row:last-of-type");if(!l)return;if(largo())vr.scrollTo({top:vr.scrollHeight,behavior:calmo.matches?"auto":"smooth"});else l.scrollIntoView({block:"center",behavior:calmo.matches?"auto":"smooth"});var i=lines[lines.length-1],c=l.querySelector("[data-dt]")||l.querySelector('input[data-k="v"]');if(c&&(c.dataset.dt?!i.dt:!(num(i.v)>0)))c.focus({preventScroll:true})}
+function poe(p){lines.push({p:p,v:0});renderLines();foca()}
+$("#add2").onclick=function(){$("#add").click();foca()};
+
+/* atalhos: os mais vendidos; ao digitar, viram o resultado da busca */
+function achados(){var q=nmK($("#bpr").value);if(q)return ALL.filter(function(p){return nmK(p).includes(q)}).slice(0,8);
+  return topProc(20).l.map(function(x){return x.p}).concat(ALL).filter(function(p,i,a){return ALL.indexOf(p)>=0&&a.indexOf(p)===i}).slice(0,5)}
+function atalhos(){var l=achados();$("#qkp").innerHTML=l.length?l.map(function(p){return'<button type="button" class="btn" data-qp="'+E(p)+'">+ '+E(p)+"</button>"}).join(""):'<span class="mu">Nenhum procedimento com esse nome.</span>'}
+$("#bpr").oninput=atalhos;$("#bpr").onkeydown=function(e){if(e.key!=="Enter")return;e.preventDefault();var l=achados();if(this.value.trim()&&l.length){this.value="";poe(l[0]);atalhos()}};
+$("#qkp").onclick=function(e){var b=e.target.closest("[data-qp]");if(!b)return;$("#bpr").value="";poe(b.dataset.qp);atalhos()};
+
+/* ---- parcelas com o valor de cada uma ---- */
+function valorParc(k,bol,bs){var c=num(((S.tb||{}).Visa||{})["Crédito "+k+"x"])/100;if(bol)return((c<1?bs/(1-c):bs)+num(S.bolFolha===undefined?12:S.bolFolha)*k)/k;var t=feeRate("Crédito "+k+"x")/100;return(rep&&t<1?bs/(1-t):bs)/k}
+function parcelas(o){var pm=$("#pay").dataset.pm,bol=pm==="Boleto parcelado",s=$("#parc"),q=$("#pqk"),bs=num(o.rec)-num(o.ev),ok=bs>0&&(bol||pm==="Crédito");
+  [].forEach.call(s.options,function(x){var k=+x.value;x.textContent=k+"x"+(ok&&(k>1||!bol)?" de "+R(valorParc(k,bol,bs)):"")});
+  q.innerHTML=(bol?[2,3,6,10,12]:[1,3,6,10,12]).map(function(k){return'<button type="button" class="btn'+(+s.value===k?" on":"")+'" data-pk="'+k+'" aria-pressed="'+(+s.value===k)+'"><b>'+k+"x</b>"+(ok?"<small>"+R(valorParc(k,bol,bs))+"</small>":"")+"</button>"}).join("")}
+$("#pqk").onclick=function(e){var b=e.target.closest("[data-pk]");if(!b)return;var k=b.dataset.pk;$("#parc").value=k;setPay();sinc();var n=$('#pqk [data-pk="'+k+'"]');if(n)n.focus({preventScroll:true})};
+$("#dhj").onclick=function(){var d=$("#dtv");d.value=new Date().toLocaleDateString("sv");d.dispatchEvent(new Event("change",{bubbles:true}))};
+
+/* ---- o que falta para fechar ---- */
+var NM={"#pac":"Nome","#cpf":"CPF","#tel":"Telefone","#dtv":"Data","#add":"Procedimento","#leadCard":"Lead"},curto=function(x){return NM[x[1]]||(/data-dt/.test(x[1])?"Dente":/^#lines/.test(x[1])?"Valor cobrado":/^#of/.test(x[1])?"Instalação":x[0])};
+function pend(){var b=$("#flc"),ini=lines.length||$("#pac").value.trim();if(!ini||!window.vendaFalta){b.hidden=true;b.innerHTML="";return}var L=vendaFalta(),h=L.length?"<span>Falta preencher</span>"+L.map(function(x){return'<button type="button" data-fv="'+E(x[1]||"")+'">'+E(curto(x))+"</button>"}).join(""):'<span class="ok">✓ Tudo preenchido, pronto para '+(editHist&&!stPend?"salvar":stPend?"salvar como pendente":"fechar")+"</span>";b.hidden=false;if(b.innerHTML!==h)b.innerHTML=h}
+$("#flc").onclick=function(e){var b=e.target.closest("[data-fv]"),x=b&&b.dataset.fv&&$(b.dataset.fv);if(!x)return;vendePara(x);x.scrollIntoView({block:"center",behavior:calmo.matches?"auto":"smooth"});var c=x.matches("input,select,button")?x:x.querySelector("button,input");if(c)c.focus({preventScroll:true})};
+
+function sinc(){var o={};try{o=JSON.parse($("#out").dataset.s||"{}")}catch(e){}$("#vgT").textContent=lines.length?lines.length+(lines.length===1?" item · ":" itens · ")+R(lines.reduce(function(a,l){return a+num(l.v)},0)):"";
+  $("#emgV").textContent="Soma "+R(num(S.emerg))+" ao custo do orçamento";$("#mopR").textContent=(imp?"com imposto de "+num(S.aliq)+"%":"sem imposto (CPF)");parcelas(o);pend();passos(o)}
+/* ---- passo a passo: um passo aberto por vez; os prontos viram uma linha de resumo ---- */
+window.vendePasso=function(n,quieto){n=+n;VIU[AT]=1;AT=n;vg.dataset.s=n;document.querySelectorAll(".stp").forEach(function(s){var o=+s.dataset.st===n;s.classList.toggle("ab",o);s.querySelector(".sth").setAttribute("aria-expanded",String(o))});if(quieto)return;sinc();
+  var s=$(".st"+n),t=s.getBoundingClientRect().top;if(t<70||t>innerHeight*.5)scrollTo({top:Math.max(0,scrollY+t-80),behavior:calmo.matches?"auto":"smooth"})};
+window.vendePara=function(e){var s=e.closest(".stp");if(s)vendePasso(s.dataset.st,true);else if(e.closest("#vgr")&&!largo())vendePasso(2,true)};
+document.querySelectorAll(".sth").forEach(function(b){b.onclick=function(){vendePasso(b.closest(".stp").dataset.st)}});
+document.querySelectorAll("[data-px]").forEach(function(b){b.onclick=function(){vendePasso(b.dataset.px);$("#sth"+b.dataset.px).focus({preventScroll:true})}});
+function passos(o){var L=window.vendaFalta?vendaFalta():[],F={1:[],2:[],3:[],4:[]};L.forEach(function(x){F[/^#(pac|cpf|tel|dtv|leadCard)$/.test(x[1])?1:2].push(curto(x))});var ln=lines.length,rec=num(o.rec),pm=$("#pay").value,np=num(o.np)||1,d=$("#dtv").value,
+  T={1:[$("#pac").value.trim(),$("#tel").value.trim(),d&&d.split("-").reverse().slice(0,2).join("/"),$("#ven").value&&"vendedor "+$("#ven").value].filter(Boolean).join(" · "),
+  2:ln?lines.map(function(l){return lnLbl(l)}).join(", ")+($("#emerg").checked?" · emergencial":""):"",3:(num(o.ev)>0?"Entrada "+R(num(o.ev))+" + ":"")+(np>1?pm.replace(/ \d+x$/,"")+" "+np+"x"+(rec>0?" de "+R(num(o.maq)/np):""):pm)+(/^(Déb|Créd)/.test(pm)?" · "+brand:"")+(imp?"":" · sem imposto"),4:rec>0?"Total "+R(num(o.ev)+num(o.maq)):""};
+  [1,2,3,4].forEach(function(n){var s=$(".st"+n),f=n===4?[]:F[n],v=VIU[n]&&n!==AT,ok=n<3?!f.length:n===3&&!!VIU[3]&&rec>0;s.classList.toggle("ok",ok);s.classList.toggle("pfl",!!v&&f.length>0);$("#sts"+n).textContent=v&&f.length?"Falta: "+f.join(", ").toLowerCase().replace("cpf","CPF"):T[n]||{1:"Quem é, contato e quem vendeu",2:"O que vai ser feito",3:"",4:"Conferir e fechar"}[n]})}
+
+/* ---- paciente já conhecido: completa CPF e telefone e avisa de orçamento em aberto ---- */
+function conhecidos(){var M={};(S.hist||[]).concat(S.pend||[],window.ORTO||[]).forEach(function(x){var k=nmK(x.pac);if(!k)return;var o=M[k]=M[k]||{n:String(x.pac).trim(),cpf:"",tel:"",t:0},t=x.ts||0;if(x.cpf&&(!o.cpf||t>=o.t))o.cpf=x.cpf;if(x.tel&&(!o.tel||t>=o.t))o.tel=x.tel;o.t=Math.max(o.t,t)});return M}
+var pl0=$("#pacL"),PA=$("#pac"),AC=[],sel=-1;
+function fechaL(){pl0.hidden=true;PA.setAttribute("aria-expanded","false");PA.removeAttribute("aria-activedescendant");sel=-1}
+function lista(){var q=nmK(PA.value);AC=q.length<2?[]:Object.values(conhecidos()).filter(function(o){return nmK(o.n).includes(q)&&nmK(o.n)!==q}).sort(function(a,b){return b.t-a.t}).slice(0,5);if(!AC.length)return fechaL();
+  pl0.innerHTML=AC.map(function(o,i){return'<div role="option" id="pcO'+i+'" data-i="'+i+'" aria-selected="'+(i===sel)+'"><b>'+E(o.n)+"</b><span>"+E(o.tel||"sem telefone")+(o.cpf?" · CPF cadastrado":"")+"</span></div>"}).join("");pl0.hidden=false;PA.setAttribute("aria-expanded","true")}
+function usa(o){PA.value=o.n;if(o.cpf)$("#cpf").value=o.cpf;if(o.tel)$("#tel").value=telF(o.tel);if(window.cpfUpd)cpfUpd();fechaL();aberto();document.querySelectorAll(".fal").forEach(function(x){if(x.value)x.classList.remove("fal")});sinc()}
+function aberto(){var b=$("#pacA"),k=nmK(PA.value),l=k&&!editPend&&!editHist?(S.pend||[]).filter(function(x){return nmK(x.pac)===k}):[];b.hidden=!l.length;if(l.length){var x=l.slice().sort(function(a,c){return(c.ts||0)-(a.ts||0)})[0];b.innerHTML="<span>Este paciente já tem "+(l.length===1?"um planejamento em aberto":l.length+" planejamentos em aberto")+": <b>"+E(x.procs||"sem procedimentos")+"</b>, "+R(num(x.rec))+'.</span><button type="button" class="btn">Abrir</button>';b.querySelector("button").onclick=function(){openPend(x.id)}}}
+PA.addEventListener("input",function(){sel=-1;lista();aberto()});PA.addEventListener("blur",function(){setTimeout(fechaL,150);aberto()});
+PA.addEventListener("keydown",function(e){if(pl0.hidden)return;if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();sel=(sel+(e.key==="ArrowDown"?1:-1)+AC.length)%AC.length;lista();PA.setAttribute("aria-activedescendant","pcO"+sel)}else if(e.key==="Enter"&&sel>=0){e.preventDefault();usa(AC[sel])}else if(e.key==="Escape")fechaL()});
+pl0.addEventListener("pointerdown",function(e){var d=e.target.closest("[data-i]");if(d){e.preventDefault();usa(AC[d.dataset.i])}});
+
+/* a confirmação de venda salva aparece mesmo com o passo 4 recolhido */
+new MutationObserver(function(){var t=$("#autoSt").textContent;if(/✓$/.test(t)&&AT!==4)toast(t)}).observe($("#autoSt"),{childList:true,characterData:true,subtree:true});
+var tm;function logo(){clearTimeout(tm);tm=setTimeout(sinc,60)}
+new MutationObserver(logo).observe($("#out"),{attributes:true,attributeFilter:["data-s"]});["input","change","click"].forEach(function(v){$("#calc").addEventListener(v,logo)});
+var _go=window.go;window.go=function(v){var r=_go.apply(this,arguments);if(v==="calc"){atalhos();sinc()}return r};
+vendePasso(1,true);VIU={};abre();atalhos();sinc();
+})();
