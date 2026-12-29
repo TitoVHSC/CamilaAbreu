@@ -151,7 +151,7 @@ function makeDB(){
 
 function uidGuardado(){try{var v=JSON.parse(localStorage.getItem("sb-"+new URL(url).hostname.split(".")[0]+"-auth-token")||"null");return v&&v.refresh_token&&v.user?v.user.id:null}catch(e){return null}}
 async function meuAcesso(s){var o=await sb.from("membros").select("*").eq("uid",s.user.id).maybeSingle();if(o.error)throw o.error;return o.data}
-function limpaLocal(){try{["clinica","clinica_rel","clinica_fluxo","clinica_base","clinica_hids","clinica_uid","clinica_eu","clinica_log","clinica_fotoq"].forEach(function(k){localStorage.removeItem(k)})}catch(e){}}
+function limpaLocal(){try{["clinica","clinica_rel","clinica_fluxo","clinica_base","clinica_hids","clinica_uid","clinica_eu","clinica_log","clinica_fotoq","clinica_orto"].forEach(function(k){localStorage.removeItem(k)})}catch(e){}}
 var saindo=false;
 async function sair(){saindo=true;setComo(null);try{if(window.cloudSave)await window.cloudSave()}catch(e){}
   /* encerra só neste aparelho */

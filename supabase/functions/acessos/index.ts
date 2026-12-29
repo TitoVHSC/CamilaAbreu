@@ -5,7 +5,7 @@ const env = (k: string) => Deno.env.get(k) ?? "";
 const secret = (() => { try { return JSON.parse(env("SUPABASE_SECRET_KEYS")).default || env("SUPABASE_SERVICE_ROLE_KEY"); } catch { return env("SUPABASE_SERVICE_ROLE_KEY"); } })();
 const db = createClient(env("SUPABASE_URL"), secret, { auth: { persistSession: false, autoRefreshToken: false } });
 
-const PERMS = ["calc", "pend", "hist", "rel-com", "rel-com-all", "rel-ven", "reprov", "rel-nf", "lucro", "cus", "fluxo", "indic", "leads"];
+const PERMS = ["calc", "pend", "hist", "rel-com", "rel-com-all", "rel-ven", "reprov", "rel-nf", "lucro", "cus", "fluxo", "indic", "leads", "orto"];
 const HORAS = 72;
 class Erro extends Error { constructor(m: string, public status = 400) { super(m); } }
 const b64u = (a: Uint8Array) => btoa(String.fromCharCode(...a)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");

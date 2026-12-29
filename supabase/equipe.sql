@@ -62,12 +62,13 @@ $$ select coalesce((select case when papel='admin' then true when papel='dona' t
 
 create or replace function privado.le(c text) returns boolean language sql stable security definer set search_path='' as
 $$ select case c when 'app' then privado.papel() is not null
-  when 'atend' then privado.pode('calc','hist','rel-com','rel-com-all','rel-ven','rel-nf')
+  when 'atend' then privado.pode('calc','hist','rel-com','rel-com-all','rel-ven','rel-nf','orto')
   when 'pend' then privado.pode('calc','pend') when 'rep' then privado.pode('pend','reprov')
   when 'lead' then privado.pode('leads') when 'rel' then privado.pode('rel-com-all')
+  when 'orto' then privado.pode('orto','calc','rel-com','rel-com-all','fluxo')
   when 'fluxo' then privado.pode('fluxo') else false end $$;
 create or replace function privado.grava(c text) returns boolean language sql stable security definer set search_path='' as
-$$ select case c when 'app' then privado.pode('cus','indic') when 'atend' then privado.pode('calc','hist','rel-nf') else privado.le(c) end $$;
+$$ select case c when 'app' then privado.pode('cus','indic') when 'atend' then privado.pode('calc','hist','rel-nf','orto') when 'orto' then privado.pode('orto','calc') else privado.le(c) end $$;
 revoke all on all functions in schema privado from public;
 grant execute on function privado.papel(), privado.pode(text[]), privado.le(text), privado.grava(text) to authenticated;
 
@@ -144,7 +145,8 @@ begin
   alv:=coalesce(nullif(d->>'pac',''),nullif(d->>'n',''),case when c in('rel','fluxo') then i end);
   if tg_op='UPDATE' then dt:=privado.dif(old.data,new.data); if dt='{}'::jsonb then return null; end if;
   else dt:=jsonb_strip_nulls(jsonb_build_object('procs',d->'procs','rec',d->'rec','pay',d->'pay','data',coalesce(d->'dv',d->'d'),'obs',nullif(d->'obs','""'::jsonb))); end if;
-  if c='atend' then ac:=case tg_op when 'INSERT' then 'Registrou venda' when 'UPDATE' then 'Alterou venda' else 'Removeu venda do histórico' end;
+  if c='atend' and d ? 'orto' then ac:=case tg_op when 'INSERT' then 'Recebeu pagamento de ortodontia' when 'UPDATE' then 'Alterou pagamento de ortodontia' else 'Desfez pagamento de ortodontia' end;
+  elsif c='atend' then ac:=case tg_op when 'INSERT' then 'Registrou venda' when 'UPDATE' then 'Alterou venda' else 'Removeu venda do histórico' end;
   elsif c='pend' then
     if tg_op='INSERT' then ac:=case when exists(select 1 from public.docs where col='rep' and id=i) then 'Reabriu orçamento' else 'Criou planejamento' end;
     elsif tg_op='UPDATE' then ac:='Alterou planejamento';
@@ -155,6 +157,7 @@ begin
     if tg_op='INSERT' then ac:='Reprovou orçamento'; elsif tg_op='UPDATE' then ac:='Alterou orçamento reprovado';
     elsif exists(select 1 from public.docs where col='pend' and id=i) then return null; else ac:='Excluiu orçamento reprovado'; end if;
   elsif c='lead' then ac:=case when tg_op='INSERT' then 'Cadastrou lead' when tg_op='DELETE' then 'Excluiu lead' when coalesce((new.data->'wm'->>'ts')::numeric,0)>coalesce((old.data->'wm'->>'ts')::numeric,0) then 'Enviou WhatsApp' when dt ? 'et' then 'Moveu lead no funil' else 'Alterou lead' end;
+  elsif c='orto' then ac:=case when tg_op='DELETE' then 'Excluiu ortodontia' when d->>'st'='ativo' and (tg_op='INSERT' or old.data->>'st'='proposta') then 'Fechou contrato de ortodontia' when tg_op='INSERT' then 'Criou proposta de ortodontia' when dt ? 'st' and d->>'st'='cancelado' then 'Cancelou ortodontia' when dt ? 'st' and d->>'st'='reprovada' then 'Reprovou proposta de ortodontia' else 'Alterou ortodontia' end;
   elsif c='rel' then ac:=case tg_op when 'DELETE' then 'Excluiu relatório arquivado' else 'Arquivou relatório de comissões' end; if tg_op='UPDATE' then dt:='{}'; end if;
   elsif c='fluxo' then ac:=case tg_op when 'DELETE' then 'Excluiu fluxo do mês' else 'Alterou fluxo do mês' end;
   else ac:='Alterou configurações'; end if;
