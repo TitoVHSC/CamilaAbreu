@@ -60,8 +60,13 @@ create or replace function privado.pode(variadic areas text[]) returns boolean l
 $$ select coalesce((select case when papel='admin' then true when papel='dona' then not ('acessos'=any(areas)) else perms && areas end
    from public.membros where uid=(select auth.uid()) and ativo),false) $$;
 
+-- perfil só da dentista de ortodontia: não lê nenhum registro do sistema, só o resumo de agenda_orto()
+create or replace function privado.so_agenda() returns boolean language sql stable security definer set search_path='' as
+$$ select coalesce((select papel='equipe' and cardinality(perms)>0 and perms <@ array['orto-resp'] from public.membros where uid=(select auth.uid()) and ativo),false) $$;
+revoke all on function privado.so_agenda() from public;
+grant execute on function privado.so_agenda() to authenticated;
 create or replace function privado.le(c text) returns boolean language sql stable security definer set search_path='' as
-$$ select case c when 'app' then privado.papel() is not null
+$$ select case c when 'app' then privado.papel() is not null and not privado.so_agenda()
   when 'atend' then privado.pode('calc','hist','rel-com','rel-com-all','rel-ven','rel-nf','orto')
   when 'pend' then privado.pode('calc','pend') when 'rep' then privado.pode('pend','reprov')
   when 'lead' then privado.pode('leads') when 'rel' then privado.pode('rel-com-all')
@@ -213,3 +218,20 @@ end $$;
 revoke all on function privado.liga_historico() from public;
 drop trigger if exists membros_historico on public.membros;
 create trigger membros_historico after update of uid on public.membros for each row execute function privado.liga_historico();
+
+-- agenda e base das comissões da dentista: sem valores do tratamento, CPF, telefone, vendedor ou observações
+create or replace function public.agenda_orto() returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare g jsonb;
+begin
+  if not privado.pode('orto-resp','orto') then raise exception 'Sem permissão'; end if;
+  select coalesce(data->'orto','{}') into g from public.docs where col='app' and id='config';
+  return jsonb_build_object(
+    'regras',jsonb_strip_nulls(jsonb_build_object('ri',g->'ri','da',g->'da','ab',g->'ab','fe',g->'fe','hi',g->'hi','hm',g->'hm')),
+    'lista',coalesce((select jsonb_agg(jsonb_build_object(
+        'id',d.data->'id','pac',d.data->'pac','st',d.data->'st','prog',d.data->>'pm'='Programada','ci',d.data->'ci','cm',d.data->'cm',
+        'ses',coalesce((select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('id',s->'id','t',s->'t','k',s->'k','m',s->'m','ag',s->'ag','ok',s->'ok'))) from jsonb_array_elements(case when jsonb_typeof(d.data->'ses')='array' then d.data->'ses' else '[]' end) s),'[]'),
+        'par',coalesce((select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('id',p->'id','t',p->'t','k',p->'k','venc',p->'venc','pg',p->'pg'))) from jsonb_array_elements(case when jsonb_typeof(d.data->'par')='array' then d.data->'par' else '[]' end) p),'[]')))
+      from public.docs d where d.col='orto' and d.data->>'st' in ('ativo','concluido','cancelado')),'[]'));
+end $$;
+revoke all on function public.agenda_orto() from public, anon;
+grant execute on function public.agenda_orto() to authenticated;

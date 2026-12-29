@@ -2,7 +2,7 @@
 (function(){
 "use strict";
 var $=function(s){return document.querySelector(s)},H=function(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
-var PERM=[["calc","Vender"],["pend","Planejamentos"],["hist","Histórico"],["rel-com","Comissões — só as próprias"],["rel-com-all","Comissões — de todos"],["rel-ven","Relatório de vendas"],["reprov","Reprovados"],["rel-nf","Vendas a emitir NF"],["lucro","Ver lucro e resultado da clínica"],["cus","Custos (todas as abas)"],["fluxo","Fluxo do mês"],["indic","Indicações"],["leads","CRM"],["orto","Ortodontia"]];
+var PERM=[["calc","Vender"],["pend","Planejamentos"],["hist","Histórico"],["rel-com","Comissões — só as próprias"],["rel-com-all","Comissões — de todos"],["rel-ven","Relatório de vendas"],["reprov","Reprovados"],["rel-nf","Vendas a emitir NF"],["lucro","Ver lucro e resultado da clínica"],["cus","Custos (todas as abas)"],["fluxo","Fluxo do mês"],["indic","Indicações"],["leads","CRM"],["orto","Ortodontia (gestão completa)"],["orto-resp","Ortodontia — só agenda e comissão da dentista"]];
 var css=document.createElement("style");css.textContent=
 "#sidebar{display:flex;flex-direction:column}#sbUser{margin-top:auto;padding-top:16px;display:grid;gap:8px}#sbUser .eu{display:flex;align-items:center;gap:10px;min-width:0}#sbUser .eu b{display:block;overflow-wrap:anywhere;font-size:14px}#sbUser .eu button{font-size:12px;padding:6px 0}#sbUser>.btn{width:100%;min-height:44px}"+
 ".av{flex:none;border-radius:50%;object-fit:cover;background:#e6d9bd;color:#5f4614;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-family:Georgia,serif}"+
@@ -58,7 +58,8 @@ function viu(v){if(NOMES[v]&&telas.indexOf(v)<0){telas.push(v);anota("Usou o sis
 /* ---------- aplica o perfil ---------- */
 window.aplicaAcesso=function(){A=window.ACESSO;M=A.m;PER=A.eu.id!==M.id?A.eu:null;ADM=A.pode("acessos");nome=M.tratamento||M.nome;ini=nome==="Dra. Camila";
   var B=document.body.classList,cheio=M.papel!=="equipe",propria=!A.pode("rel-com-all");
-  var pv=function(v){if(v==="home")return true;if(v==="rel-com")return A.pode("rel-com")||A.pode("rel-com-all");if(v.indexOf("cus-")===0)return A.pode("cus");if(v==="acessos")return ADM||M.papel==="dona";return A.pode(v)};
+  var SO=!cheio&&M.perms.length>0&&M.perms.every(function(p){return p==="orto-resp"});B.toggle("soorto",SO);
+  var pv=function(v){if(v==="home")return !SO;if(v==="orto")return A.pode("orto")||A.pode("orto-resp");if(v==="rel-com")return A.pode("rel-com")||A.pode("rel-com-all");if(v.indexOf("cus-")===0)return A.pode("cus");if(v==="acessos")return ADM||M.papel==="dona";return A.pode(v)};
   B.toggle("eqp",!cheio);B.toggle("nolucro",!A.pode("lucro"));B.toggle("nocalc",!A.pode("calc"));
   /* menu */
   var nav=$("#topnav");
@@ -88,7 +89,7 @@ window.aplicaAcesso=function(){A=window.ACESSO;M=A.m;PER=A.eu.id!==M.id?A.eu:nul
   var bio=async function(){try{await A.bioCadastrar();$("#sbBio").hidden=true;toast("Entrada por biometria ativada ✓");return true}catch(e){toast(A.bioErr(e));return false}};
   if(window.INST&&INST.pode()){$("#sbIns").hidden=false;$("#sbIns").onclick=function(){fecha();INST.abrir()}}
   menuSalvar(cheio);
-  $("#sbBio").onclick=function(){fecha();bio()};pintaEu();if(window.montaTabs)montaTabs(pv);go("home");
+  $("#sbBio").onclick=function(){fecha();bio()};pintaEu();if(window.montaTabs)montaTabs(pv);go(SO?"orto":"home");
   if(PER){var f=document.createElement("div");f.id="faixa";f.setAttribute("role","status");f.innerHTML='<span>Você está usando o sistema como <b>'+H(M.nome)+'</b>. O que você alterar fica registrado no seu nome.</span><button type="button" class="btn">Voltar ao meu acesso</button>';f.querySelector("button").onclick=function(){this.disabled=true;A.voltar()};$("main").prepend(f);return}
   (async function(){var fq=0;try{fq=+localStorage.getItem("clinica_fotoq")||0}catch(e){}if(!M.foto&&!ini&&Date.now()-fq>6048e5){try{localStorage.setItem("clinica_fotoq",String(Date.now()))}catch(e){}await pedeFoto(true)}
     if(await A.bioOk()&&!A.bioFeita()){$("#sbBio").hidden=false;var ja;try{ja=localStorage.getItem("clinica_bioq")}catch(e){}if(!ja){try{localStorage.setItem("clinica_bioq","1")}catch(e){}

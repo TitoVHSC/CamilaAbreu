@@ -5,7 +5,8 @@ const env = (k: string) => Deno.env.get(k) ?? "";
 const secret = (() => { try { return JSON.parse(env("SUPABASE_SECRET_KEYS")).default || env("SUPABASE_SERVICE_ROLE_KEY"); } catch { return env("SUPABASE_SERVICE_ROLE_KEY"); } })();
 const db = createClient(env("SUPABASE_URL"), secret, { auth: { persistSession: false, autoRefreshToken: false } });
 
-const PERMS = ["calc", "pend", "hist", "rel-com", "rel-com-all", "rel-ven", "reprov", "rel-nf", "lucro", "cus", "fluxo", "indic", "leads", "orto"];
+// quem decide o que cada permissão libera é o banco; aqui só se confere o formato
+const permsDe = (v: unknown) => Array.isArray(v) ? [...new Set(v.filter((p): p is string => typeof p === "string" && /^[a-z]{2,12}(-[a-z]{2,8}){0,2}$/.test(p)))].slice(0, 40) : [];
 const HORAS = 72;
 class Erro extends Error { constructor(m: string, public status = 400) { super(m); } }
 const b64u = (a: Uint8Array) => btoa(String.fromCharCode(...a)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -92,7 +93,7 @@ const acoes: Record<string, (req: Request, b: any) => Promise<unknown>> = {
   convites: async (req) => { await admin(req); return ok(await db.from("convites").select("membro_id,expira_em").is("usado_em", null)); },
   membro_salvar: async (req, b) => {
     const q = await admin(req), s = (v: unknown, n: number) => String(v ?? "").replace(/[<>]/g, "").trim().slice(0, n);
-    const d = { nome: s(b.nome, 80), tratamento: s(b.tratamento, 60) || null, email: s(b.email, 120).toLowerCase() || null, com_nome: s(b.com_nome, 60) || null, perms: PERMS.filter((p) => Array.isArray(b.perms) && b.perms.includes(p)) };
+    const d = { nome: s(b.nome, 80), tratamento: s(b.tratamento, 60) || null, email: s(b.email, 120).toLowerCase() || null, com_nome: s(b.com_nome, 60) || null, perms: permsDe(b.perms) };
     if (!d.nome) throw new Erro("Informe o nome."); if (d.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) throw new Erro("E-mail inválido.");
     if (d.email) { const x = ok(await db.from("membros").select("id").eq("email", d.email).maybeSingle()); if (x && x.id !== b.id) throw new Erro("Já existe uma pessoa com este e-mail."); }
     if (b.id) {
