@@ -72,11 +72,11 @@ window.pedeMeta=function(obr){if($("#mtm")||!manda())return;var m=hj().slice(0,7
   addEventListener("keydown",tc,true);if($("#mtN"))$("#mtN").onclick=fecha;$("#mtS").onclick=function(){para();S.metas=Object.assign({},S.metas);S.metas[m]=v;save();fecha();toast("Meta de "+nm(m)+" definida: "+R(v)+" ✓");if(!$("#home").classList.contains("hide"))renderHome()};r.focus({preventScroll:true})};
 /* só pergunta depois que a configuração e as vendas chegaram da nuvem; se a outra pessoa responder antes, fecha sozinha */
 var pr=0;function perguntaDia1(){var m=hj().slice(0,7),e=$("#mtm"),tem=num((S.metas||{})[m])>0;if(e&&e.dataset.o&&tem){e._f();toast("A meta do mês já foi definida: "+R(metaMes(m)));return}
-  if(e||tem||m<DESDE||!manda()||!window.DB||window.cfirst!==false||!window.hdone||ativo||document.hidden||document.documentElement.classList.contains("lock")||document.querySelector(".mdl:not([hidden])")){pr=0;return}if(++pr>1)pedeMeta(true)}
+  if(e||tem||m<DESDE||!manda()||!window.DB||window.cfirst!==false||!window.hdone||ativo||document.hidden||document.documentElement.classList.contains("lock")||document.querySelector(".mdl:not([hidden]),#tut")){pr=0;return}if(++pr>1)pedeMeta(true)}
 
 /* ---- quando mostrar: uma vez por dia e uma vez por mês, por pessoa e aparelho ---- */
 var RP={t:0,r:{}};
-async function confere(){perguntaDia1();if($("#mtm")||!window.ACESSO||ativo||document.hidden||document.documentElement.classList.contains("lock"))return;
+async function confere(){perguntaDia1();if($("#mtm")||$("#tut")||!window.ACESSO||ativo||document.hidden||document.documentElement.classList.contains("lock"))return;
   var A=ACESSO,d=hj(),m=d.slice(0,7),k="clinica_festa_"+A.eu.id,v={};try{v=JSON.parse(localStorage.getItem(k)||"{}")}catch(e){}if(v.d===d&&v.m===m)return;
   var b,num0=A.m.papel!=="equipe",M;
   if(document.body.classList.contains("soorto")){if(!A.sb||Date.now()-RP.t<6e4)return;RP.t=Date.now();try{var o=await A.sb.rpc("meta_batida");if(o.error)return;b=o.data||{}}catch(e){return}}

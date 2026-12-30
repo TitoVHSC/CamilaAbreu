@@ -31,7 +31,7 @@ var _pend=window.renderPend;window.renderPend=function(){_pend();var all=S.pend|
   linhas("#ptab",all,function(L){var t=Math.max.apply(null,L.map(cdt)),d=ha(t);return{v:soma(L,function(x){return x.rec}),d:t,t:hd(d),c:d>30?"f":d>15?"q":"n"}});
   var rs=[].slice.call(document.querySelectorAll("#ptab .prow")),p=$("#ptab");rs.sort(function(a,b){return F.p==="val"?b._o.v-a._o.v:F.p==="vel"?a._o.d-b._o.d:b._o.d-a._o.d}).forEach(function(r){p.appendChild(r)})};
 $("#pq").oninput=function(){renderPend()};
-var _rep=window.renderRep;window.renderRep=function(){_rep();var all=S.rep||[],box=antes($("#rptab"),"rkp","");if(RV.id||!all.length)return;var m=Date.now()-30*DIA,u=all.filter(function(x){return(x.rts||0)>m});
+var _rep=window.renderRep;window.renderRep=function(){_rep();var all=S.rep||[],box=antes($("#rptab"),"rpkp","");if(RV.id||!all.length)return;var m=Date.now()-30*DIA,u=all.filter(function(x){return(x.rts||0)>m});
   box.innerHTML=kp([{l:"Valor reprovado",v:R(soma(all,function(x){return x.rec})),s:pl(all.length,"orçamento"),c:"m"},{l:"Últimos 30 dias",v:R(soma(u,function(x){return x.rec})),s:pl(u.length,"orçamento")}]);
   linhas("#rptab",all,function(L){return{v:soma(L,function(x){return x.rec}),t:"reprovado "+hd(ha(Math.max.apply(null,L.map(function(x){return x.rts||0})))),c:""}})};
 $("#rq").oninput=function(){renderRep()};

@@ -53,7 +53,7 @@ function sinc(){var o={};try{o=JSON.parse($("#out").dataset.s||"{}")}catch(e){}$
 /* ---- passo a passo: um passo aberto por vez; os prontos viram uma linha de resumo ---- */
 window.vendePasso=function(n,quieto){n=+n;VIU[AT]=1;AT=n;vg.dataset.s=n;document.querySelectorAll("#vg .stp").forEach(function(s){var o=+s.dataset.st===n;s.classList.toggle("ab",o);s.querySelector(".sth").setAttribute("aria-expanded",String(o))});if(quieto)return;sinc();
   var s=$("#vg .st"+n),t=s.getBoundingClientRect().top;if(t<70||t>innerHeight*.5)scrollTo({top:Math.max(0,scrollY+t-80),behavior:calmo.matches?"auto":"smooth"})};
-window.vendeEstado=function(x){if(!x)return{at:AT,viu:VIU};VIU=x.viu||{};vendePasso(x.at||1,true);vend();atalhos();sinc()};
+window.vendeEstado=function(x){if(!x)return{at:AT,viu:VIU};VIU=x.viu||{};var g=Object.assign({},VIU);vendePasso(x.at||1,true);VIU=g;vend();atalhos();sinc()};
 window.vendePara=function(e){var s=e.closest(".stp");if(s&&s.dataset.ot)ortoPasso(s.dataset.ot,true);else if(s)vendePasso(s.dataset.st,true);else if(e.closest("#vgr")&&!largo())vendePasso(2,true)};
 document.querySelectorAll("#vg .sth").forEach(function(b){b.onclick=function(){vendePasso(b.closest(".stp").dataset.st)}});
 document.querySelectorAll("#calc .stn[data-px]").forEach(function(b){b.onclick=function(){vendePasso(b.dataset.px);$("#sth"+b.dataset.px).focus({preventScroll:true})}});

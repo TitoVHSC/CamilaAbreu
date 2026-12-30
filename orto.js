@@ -248,6 +248,7 @@ var OP={at:1,viu:{},ab:{}},OPF=null;
 window.ortoPasso=function(n,quieto){n=+n;OP.viu[OP.at]=1;OP.at=n;var g=$("#ovF .og");if(!g)return;g.dataset.s=n;g.classList.remove("par");g.querySelectorAll(".stp").forEach(function(s){var o=+s.dataset.ot===n;s.classList.toggle("ab",o);s.querySelector(".sth").setAttribute("aria-expanded",String(o))});passosO();if(quieto)return;
   var t=$("#ovF .ot"+n).getBoundingClientRect().top;if(t<70||t>innerHeight*.5)scrollTo({top:Math.max(0,scrollY+t-80),behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})};
 /* contrato em andamento: guardado e devolvido pela atualização automática */
+window.ortoEstado=function(x){if(!x)return{at:OP.at,viu:Object.assign({},OP.viu)};ortoPasso(x.at,true);OP.viu=Object.assign({},x.viu);passosO()};
 window.ortoRascunho=function(){var f=FM;return MD===1&&f&&(f.id||f.pac||f.cpf||f.tel||f.obs||f.ad||f.lead!==null)?{f:f,o:OP}:null};
 window.ortoRetoma=function(x){FM=x.f;OPF=FM;OP=x.o;modo(1);passosO()};
 var CU={"#ofn":"Nome","#ofc":"CPF","#oft":"Telefone","#ofd":"Data","#of0":"Mês da entrada","#ofa":"Dia da instalação","#ofh":"Horário"};
