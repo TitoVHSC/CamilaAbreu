@@ -281,7 +281,7 @@ begin
   if meta<=0 then return jsonb_build_object('dia',false,'mes',false); end if;
   select count(*) into u from generate_series(date_trunc('month',d),date_trunc('month',d)+interval '1 month -1 day',interval '1 day') g where extract(isodow from g)<6;
   select coalesce(sum((data->>'rec')::numeric) filter (where data->>'dv'=d::text),0),coalesce(sum((data->>'rec')::numeric),0) into vd,vm from public.docs where col='atend' and left(data->>'dv',7)=m;
-  return jsonb_build_object('dia',vd>=round(meta/u,2),'mes',vm>=meta);
+  return jsonb_build_object('dia',vd>=ceil(round(meta/u,2)/100)*100,'mes',vm>=meta);
 end $$;
 revoke all on function public.meta_batida() from public, anon;
 grant execute on function public.meta_batida() to authenticated;
