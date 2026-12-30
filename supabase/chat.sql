@@ -59,8 +59,10 @@ begin
 end $$;
 
 -- última mensagem de cada conversa; as regras de leitura da tabela valem aqui
-create or replace function public.chat_resumo(p_todas boolean default false) returns jsonb language sql stable security invoker set search_path='' as $$
-  with e as (select privado.eu_id() id), u as (
+-- p_como: a administração vendo o sistema como outra pessoa
+drop function if exists public.chat_resumo(boolean);
+create or replace function public.chat_resumo(p_todas boolean default false, p_como uuid default null) returns jsonb language sql stable security invoker set search_path='' as $$
+  with e as (select case when p_como is not null and (select privado.papel()) in ('admin','dona') then p_como else privado.eu_id() end id), u as (
     select distinct on (least(c.de,c.para),greatest(c.de,c.para)) c.id,c.de,c.para,c.txt,c.em,c.lida from public.chat c, e
     where (e.id in (c.de,c.para)) is distinct from p_todas order by least(c.de,c.para),greatest(c.de,c.para),c.id desc)
   select coalesce(jsonb_agg(to_jsonb(u)||jsonb_build_object('nl',(select count(*) from public.chat x, e where x.para=e.id and x.de in (u.de,u.para) and x.lida is null)) order by u.id desc),'[]') from u $$;
@@ -82,8 +84,8 @@ end $$;
 create or replace function public.push_remover(p_endpoint text) returns void language sql security definer set search_path='' as
 $$ delete from public.push_ins where endpoint=p_endpoint and membro_id=privado.eu_id() $$;
 
-revoke all on function public.chat_enviar(uuid,text), public.chat_ler(uuid), public.chat_pessoas(), public.chat_resumo(boolean), public.chat_msgs(uuid,uuid,bigint), public.push_salvar(text,text,text), public.push_remover(text) from public, anon;
-grant execute on function public.chat_enviar(uuid,text), public.chat_ler(uuid), public.chat_pessoas(), public.chat_resumo(boolean), public.chat_msgs(uuid,uuid,bigint), public.push_salvar(text,text,text), public.push_remover(text) to authenticated;
+revoke all on function public.chat_enviar(uuid,text), public.chat_ler(uuid), public.chat_pessoas(), public.chat_resumo(boolean,uuid), public.chat_msgs(uuid,uuid,bigint), public.push_salvar(text,text,text), public.push_remover(text) from public, anon;
+grant execute on function public.chat_enviar(uuid,text), public.chat_ler(uuid), public.chat_pessoas(), public.chat_resumo(boolean,uuid), public.chat_msgs(uuid,uuid,bigint), public.push_salvar(text,text,text), public.push_remover(text) to authenticated;
 
 do $$ begin
   if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='chat') then alter publication supabase_realtime add table public.chat; end if;

@@ -77,7 +77,7 @@ var pr=0;function perguntaDia1(){var m=hj().slice(0,7),e=$("#mtm"),tem=num((S.me
 /* ---- quando mostrar: uma vez por dia e uma vez por mês, por pessoa e aparelho ---- */
 var RP={t:0,r:{}};
 async function confere(){perguntaDia1();if($("#mtm")||$("#tut")||!window.ACESSO||ativo||document.hidden||document.documentElement.classList.contains("lock"))return;
-  var A=ACESSO,d=hj(),m=d.slice(0,7),k="clinica_festa_"+A.eu.id,v={};try{v=JSON.parse(localStorage.getItem(k)||"{}")}catch(e){}if(v.d===d&&v.m===m)return;
+  var A=ACESSO,d=hj(),m=d.slice(0,7),k="clinica_festa_"+A.m.id,v={};try{v=JSON.parse(localStorage.getItem(k)||"{}")}catch(e){}if(v.d===d&&v.m===m)return;
   var b,num0=A.m.papel!=="equipe",M;
   if(document.body.classList.contains("soorto")){if(!A.sb||Date.now()-RP.t<6e4)return;RP.t=Date.now();try{var o=await A.sb.rpc("meta_batida");if(o.error)return;b=o.data||{}}catch(e){return}}
   else{if(A.sb&&(!window.hdone||window.cfirst!==false&&A.m.papel!=="equipe"))return;M=metaDia();b=M.mes?{dia:M.vd>=M.dia,mes:M.vm>=M.mes}:{}}

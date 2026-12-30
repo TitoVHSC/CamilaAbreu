@@ -2,7 +2,7 @@
 (function(){
 "use strict";
 var $=function(s){return document.querySelector(s)},E=esc,A,L=[],G=[],D=null,ab={},ed=false,ok=false;
-var hj=function(){return new Date().toLocaleDateString("sv")},adm=function(){return A.eu.papel!=="equipe"},vendo=function(){return A.m.id};
+var hj=function(){return new Date().toLocaleDateString("sv")},adm=function(){return A.m.papel!=="equipe"},vendo=function(){return A.m.id};
 async function rpc(n,p){var o=await A.sb.rpc(n,p||{});if(o.error)throw o.error;return o.data}
 var oi=function(){var h=new Date().getHours();return h<12?"Bom dia":h<18?"Boa tarde":"Boa noite"},nome=function(){return A.m.tratamento||A.m.nome},pl=function(n,s,p){return n+" "+(n===1?s:p)};
 async function carrega(){try{L=await rpc("tarefas_lista",{p_dia:D});ok=true}catch(e){ok=false;return}pinta()}
@@ -41,8 +41,8 @@ function sauda(){return new Promise(function(r){fimJ=r;var foco=document.activeE
   jn.addEventListener("change",marca);jn.addEventListener("click",function(e){var b=e.target.closest("[data-ir]");if(b)x(b.dataset.ir);else if(e.target.id==="bdO"||e.target===jn)x()});janela();$("#bdO").focus({preventScroll:true})})}
 window.ROTINA={carrega:function(){if(ok||A)carrega()},rever:function(){return sauda()},
  /* devolve quando a saudação (se houver) foi fechada */
- inicia:async function(visivel){A=window.ACESSO;var pr=false;if(adm())try{G=(await rpc("chat_pessoas")).filter(function(p){return p.ativo&&p.id!==A.eu.id})}catch(e){}
-  if(A.eu.id===A.m.id&&visivel()&&!document.querySelector(".mdl:not([hidden]),#tut"))try{pr=await rpc("primeiro_acesso")===true}catch(e){}
+ inicia:async function(visivel){A=window.ACESSO;var pr=false;if(adm())try{G=(await rpc("chat_pessoas")).filter(function(p){return p.ativo&&p.id!==A.m.id})}catch(e){}
+  if(visivel()&&!document.querySelector(".mdl:not([hidden]),#tut"))try{pr=await rpc("primeiro_acesso",A.eu.id===A.m.id?{}:{p_como:A.m.id})===true}catch(e){}
   await carrega();if(!pr)return;for(var i=0;i<20&&window.cfirst!==false&&!document.body.classList.contains("soorto");i++)await new Promise(function(r){setTimeout(r,200)});await sauda()}};
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&A&&!D)carrega()});
 })();

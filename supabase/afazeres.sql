@@ -46,12 +46,15 @@ begin
   delete from public.tarefas where id=p_id and criada=privado.hoje(); update public.tarefas set fim=privado.hoje() where id=p_id;
 end $$;
 -- verdadeiro só na primeira vez que a pessoa abre o sistema no dia, em qualquer aparelho
-create or replace function public.primeiro_acesso() returns boolean language plpgsql security definer set search_path='' as $$
+drop function if exists public.primeiro_acesso();
+create or replace function public.primeiro_acesso(p_como uuid default null) returns boolean language plpgsql security definer set search_path='' as $$
 declare v_eu uuid:=privado.eu_id(); n int;
 begin
   if v_eu is null then return false; end if;
+  -- administração vendo como a pessoa: só consulta, sem gastar o primeiro acesso dela
+  if p_como is not null and p_como<>v_eu then return privado.adm() and not exists(select 1 from public.acesso_dia where membro_id=p_como and dia=privado.hoje()); end if;
   insert into public.acesso_dia(membro_id,dia) values(v_eu,privado.hoje()) on conflict do nothing; get diagnostics n=row_count;
   delete from public.acesso_dia where membro_id=v_eu and dia<privado.hoje()-60; return n>0;
 end $$;
-revoke all on function public.tarefas_lista(date), public.tarefa_marca(bigint,boolean), public.tarefa_salvar(uuid,text,bigint), public.tarefa_apagar(bigint), public.primeiro_acesso() from public, anon;
-grant execute on function public.tarefas_lista(date), public.tarefa_marca(bigint,boolean), public.tarefa_salvar(uuid,text,bigint), public.tarefa_apagar(bigint), public.primeiro_acesso() to authenticated;
+revoke all on function public.tarefas_lista(date), public.tarefa_marca(bigint,boolean), public.tarefa_salvar(uuid,text,bigint), public.tarefa_apagar(bigint), public.primeiro_acesso(uuid) from public, anon;
+grant execute on function public.tarefas_lista(date), public.tarefa_marca(bigint,boolean), public.tarefa_salvar(uuid,text,bigint), public.tarefa_apagar(bigint), public.primeiro_acesso(uuid) to authenticated;
