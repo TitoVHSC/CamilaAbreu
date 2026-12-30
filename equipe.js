@@ -2,14 +2,14 @@
 (function(){
 "use strict";
 var $=function(s){return document.querySelector(s)},H=function(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
-var PERM=[["calc","Vender"],["pend","Planejamentos"],["hist","Histórico"],["rel-com","Comissões — só as próprias"],["rel-com-all","Comissões — de todos"],["rel-ven","Relatório de vendas"],["reprov","Reprovados"],["rel-nf","Vendas a emitir NF"],["lucro","Ver lucro e resultado da clínica"],["cus","Custos (todas as abas)"],["fluxo","Fluxo do mês"],["indic","Indicações"],["leads","CRM"],["orto","Ortodontia (gestão completa)"],["orto-resp","Ortodontia — só agenda, ficha clínica e comissão da dentista"]];
+var PERM=[["calc","Vendas — registrar"],["pend","Planejamentos"],["hist","Vendas — histórico"],["rel-com","Comissões — só as próprias"],["rel-com-all","Comissões — de todos"],["rel-ven","Relatório de vendas"],["reprov","Reprovados"],["rel-nf","Vendas a emitir NF"],["lucro","Ver lucro e resultado da clínica"],["cus","Custos (todas as abas)"],["fluxo","Fluxo do mês"],["indic","Indicações"],["leads","CRM"],["orto","Ortodontia (gestão completa)"],["orto-resp","Ortodontia — só agenda, ficha clínica e comissão da dentista"]];
 var css=document.createElement("style");css.textContent=
 "#sidebar{display:flex;flex-direction:column}#sbUser{margin-top:auto;padding-top:16px;display:grid;gap:8px}#sbUser .eu{display:flex;align-items:center;gap:10px;min-width:0}#sbUser .eu b{display:block;overflow-wrap:anywhere;font-size:14px}#sbUser .eu button{font-size:12px;padding:6px 0}#sbUser>.btn{width:100%;min-height:44px}"+
 ".av{flex:none;border-radius:50%;object-fit:cover;background:#e6d9bd;color:#5f4614;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-family:Georgia,serif}"+
 ".hph .av{width:180px;height:180px;font-size:56px;border:0;cursor:pointer}"+
 ".nolucro #clinBtn,.nolucro #clinBox,.nolucro #indRule,.nolucro #vOpts{display:none!important}"+
 ".nocalc [data-pay],.nocalc [data-open]{display:none!important}"+
-"body.eqp #hk,body.eqp #hdia,body.eqp #hmeta,body.eqp #hat,body.eqp #home .hgrid,body.eqp #hpend,body.eqp #hq,body.eqp #hplan{display:none!important}"+
+"body.eqp #hat,body.eqp #hchart,body.eqp #hcov,body.eqp #hq,#home [hidden],#hdia.sv{display:none!important}"+
 "body.eqp #home .hact{margin-top:16px}"+
 ".socom #rel .g2+div,.socom #arqCard,.socom #rarqBtn{display:none!important}"+
 ".ps{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 0;border-top:1px solid var(--bd,#e3d9c6)}.ps .i{flex:1;min-width:190px;overflow-wrap:anywhere}.ps .i small{display:block;color:var(--mu)}.ps .btn{min-height:44px}"+
@@ -31,7 +31,7 @@ function modal(html,fechar){var d=document.createElement("div");d.className="mdl
 
 /* ---------- foto ---------- */
 function reduz(f){return new Promise(function(ok,no){var u=URL.createObjectURL(f),i=new Image();i.onload=function(){var n=Math.min(i.naturalWidth,i.naturalHeight),c=document.createElement("canvas");c.width=c.height=360;c.getContext("2d").drawImage(i,(i.naturalWidth-n)/2,(i.naturalHeight-n)/2,n,n,0,0,360,360);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.85))};i.onerror=function(){URL.revokeObjectURL(u);no(new Error("Não foi possível abrir esta imagem. Use JPG ou PNG."))};i.src=u})}
-function pedeFoto(primeira){return new Promise(function(fim){var nova=null,w=modal('<h3>'+(primeira?"Bem-vindo(a), "+H(nome)+"!":"Foto do perfil")+'</h3><p>Escolha uma foto sua para o perfil. Ela aparece no Home e no menu.</p><div style="text-align:center;margin:12px 0" id="fP">'+avatar(M,140)+'</div><input type="file" id="fF" accept="image/*" hidden><p class="neg" id="fE" role="alert" style="min-height:1.2em;font-size:13px"></p><div class="eqb"><button class="btn" id="fA" type="button">Escolher ou tirar foto</button><button class="btn p" id="fS" type="button" disabled>Salvar foto</button><button class="btn" id="fN" type="button">'+(primeira?"Agora não":"Cancelar")+'</button></div>',false);
+function pedeFoto(primeira){return new Promise(function(fim){var nova=null,w=modal('<h3>'+(primeira?"Falta a sua foto de perfil":"Foto do perfil")+'</h3><p>'+(primeira?H(nome)+", escolha uma foto sua para completar o cadastro.":"Escolha uma foto sua para o perfil.")+' Ela aparece no Home e no menu.</p><div style="text-align:center;margin:12px 0" id="fP">'+avatar(M,140)+'</div><input type="file" id="fF" accept="image/*" hidden><p class="neg" id="fE" role="alert" style="min-height:1.2em;font-size:13px"></p><div class="eqb"><button class="btn" id="fA" type="button">Escolher ou tirar foto</button><button class="btn p" id="fS" type="button" disabled>Salvar foto</button><button class="btn" id="fN" type="button">'+(primeira?"Agora não":"Cancelar")+'</button></div>',false);
   var fe=function(){w.x();fim()};w.q("#fA").onclick=function(){w.q("#fF").click()};w.q("#fN").onclick=fe;
   w.q("#fF").onchange=async function(ev){var f=ev.target.files[0];if(!f)return;w.q("#fE").textContent="";try{nova=await reduz(f);w.q("#fP").innerHTML=avatar({foto:nova,nome:M.nome},140);w.q("#fS").disabled=false}catch(x){w.q("#fE").textContent=x.message}};
   w.q("#fS").onclick=async function(){w.q("#fS").disabled=true;var o=await A.sb.rpc("salvar_minha_foto",{f:nova});if(o.error){w.q("#fE").textContent="Não foi possível salvar a foto. Tente de novo.";w.q("#fS").disabled=false;return}M.foto=nova;pintaEu();toast("Foto salva ✓");fe()}})}
@@ -52,10 +52,16 @@ function ligaAtividade(){try{FL=JSON.parse(localStorage.getItem("clinica_log")||
   var _sb=window.saveBlob;window.saveBlob=function(b,f){anota(/^backup/.test(f)?"Exportou backup":"Baixou arquivo","pdf",f);return _sb.apply(this,arguments)};
   $("#bkF").addEventListener("change",function(e){if(e.target.files[0])anota("Selecionou backup para importar","pdf",e.target.files[0].name)},true);
   document.addEventListener("visibilitychange",function(){if(document.hidden)envia()})}
-var NOMES={home:"Home",calc:"Vender",pend:"Planejamentos",hist:"Histórico","rel-com":"Comissões","rel-ven":"Relatório de vendas",reprov:"Reprovados","rel-nf":"Vendas a emitir NF","cus-plan":"Planejamento mensal","cus-orc":"Orçamento da clínica","cus-proc":"Custo por procedimento","cus-tax":"Taxas da maquininha",fluxo:"Fluxo do mês",indic:"Indicações",leads:"CRM",orto:"Ortodontia",acessos:"Acessos"};
+var NOMES={home:"Home",calc:"Vendas",pend:"Planejamentos",hist:"Histórico de vendas","rel-com":"Comissões","rel-ven":"Relatório de vendas",reprov:"Reprovados","rel-nf":"Vendas a emitir NF","cus-plan":"Planejamento mensal","cus-orc":"Orçamento da clínica","cus-proc":"Custo por procedimento","cus-tax":"Taxas da maquininha",fluxo:"Fluxo do mês",indic:"Indicações",leads:"CRM",orto:"Ortodontia",acessos:"Acessos"};
 function viu(v){if(NOMES[v]&&telas.indexOf(v)<0){telas.push(v);anota("Usou o sistema","uso","",{telas:telas.map(function(x){return NOMES[x]}).join(", ")},SES)}}
 
 /* ---------- aplica o perfil ---------- */
+/* Vendas: registrar e consultar no mesmo lugar */
+function abasVenda(pv){if(!pv("calc")||!pv("hist"))return;[["calc","#calc"],["hist","#hist"]].forEach(function(x){var d=document.createElement("div");d.className="sgm vsb";d.setAttribute("role","group");d.setAttribute("aria-label","Vendas");d.innerHTML='<button type="button" aria-pressed="'+(x[0]==="calc")+'">Nova venda</button><button type="button" aria-pressed="'+(x[0]==="hist")+'">Histórico</button>';d.firstChild.onclick=function(){if(x[0]!=="calc")go("calc")};d.lastChild.onclick=function(){if(x[0]!=="hist")go("hist")};$(x[1]).prepend(d)})}
+/* ao abrir o Home: anima os gráficos e, enquanto não houver foto de perfil, pede uma */
+var PRONTO=false,tH;
+function semFoto(){return !M.foto&&!ini&&!PER&&!document.querySelector(".mdl:not([hidden]),#tut")}
+function entraHome(){var h=$("#home");h.classList.remove("hin");void h.offsetWidth;h.classList.add("hin");clearTimeout(tH);tH=setTimeout(function(){h.classList.remove("hin")},1100);if(PRONTO&&semFoto())pedeFoto(true)}
 window.aplicaAcesso=function(){A=window.ACESSO;M=A.m;PER=A.eu.id!==M.id?A.eu:null;ADM=A.pode("acessos");nome=M.tratamento||M.nome;ini=nome==="Dra. Camila";
   var B=document.body.classList,cheio=M.papel!=="equipe",propria=!A.pode("rel-com-all");
   var SO=!cheio&&M.perms.length>0&&M.perms.every(function(p){return p==="orto-resp"});B.toggle("soorto",SO);
@@ -65,21 +71,21 @@ window.aplicaAcesso=function(){A=window.ACESSO;M=A.m;PER=A.eu.id!==M.id?A.eu:nul
   var nav=$("#topnav");
   if(pv("acessos")){var b=document.createElement("button");b.dataset.go="acessos";b.innerHTML='<svg class="ni" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Acessos</span>';b.onclick=function(){go("acessos");scrollTo({top:0});if(window.isMob&&isMob())sbSet(false)};nav.appendChild(b);
     var s=document.createElement("section");s.id="acessos";s.className="hide";$("#leads").after(s)}
-  nav.querySelectorAll("[data-go]").forEach(function(b){b.style.display=pv(b.dataset.go)?"":"none"});
+  nav.querySelectorAll("[data-go]").forEach(function(b){b.style.display=b.dataset.go==="hist"||!pv(b.dataset.go)&&!(b.dataset.go==="calc"&&pv("hist"))?"none":""});abasVenda(pv);
   nav.querySelectorAll(".ddb").forEach(function(b){var g=$("#m-"+b.dataset.dd);if(![].some.call(g.children,function(x){return x.style.display!=="none"})){b.style.display="none";g.style.display="none"}});
   $("#hsell").style.display=pv("calc")?"":"none";
   $("#lgOut").hidden=true;
   if(!A.pode("lucro"))$("#rlucro").checked=false;
   /* navegação */
-  var _go=window.go;window.go=function(v){if(!pv(v)){toast("Seu perfil não tem acesso a esta tela.");return}
+  var _go=window.go;window.go=function(v){if(v==="calc"&&!pv(v)&&pv("hist"))v="hist";if(!pv(v)){toast("Seu perfil não tem acesso a esta tela.");return}
     viu(v);B.toggle("wcrm",v==="leads");if(v!=="calc")simula();
     var ac=$("#acessos");if(ac)ac.classList.toggle("hide",v!=="acessos");B.toggle("socom",v==="rel-com"&&propria);
     if(v==="rel-ven"&&propria)window.rsel=new Set();
     if(v==="acessos"){document.querySelectorAll("main>section,#acessos~section").forEach(function(x){if(x.id&&x.id!=="acessos"&&x.id!=="horas")x.classList.add("hide")});["home","calc","pend","custos","taxas","indic","rel","hist","reprov","nf","fluxo","leads","orto"].forEach(function(t){$("#"+t).classList.add("hide")});
       document.querySelectorAll("#topnav [data-go]").forEach(function(b){var o=b.dataset.go===v;b.classList.toggle("on",o);b.setAttribute("aria-current",o?"page":"false")});document.querySelectorAll("#topnav .ddb").forEach(function(b){b.classList.remove("on")});$("#crumb").innerHTML="";B.remove("fw");abreAcessos();return}
-    _go(v)};
+    _go(v);if(v==="hist"){document.querySelectorAll("#topnav .ddb").forEach(function(b){b.classList.remove("on")});document.querySelectorAll("#topnav [data-go]").forEach(function(b){var o=b.dataset.go==="calc";b.classList.toggle("on",o);b.setAttribute("aria-current",o?"page":"false")});$("#crumb").innerHTML=""}if(v==="home"){entraHome();if(PRONTO&&window.ROTINA)ROTINA.carrega()}};
   var _rel=window.renderRel;window.renderRel=function(){if(rmode==="com"&&propria)window.rsel=new Set([M.com_nome||"\u0000"]);_rel()};
-  ["openPend","openHist"].forEach(function(f){var o=window[f];window[f]=function(){if(!pv("calc")){toast("Seu perfil não abre a tela Vender.");return}return o.apply(this,arguments)}});
+  ["openPend","openHist"].forEach(function(f){var o=window[f];window[f]=function(){if(!pv("calc")){toast("Seu perfil não registra vendas.");return}return o.apply(this,arguments)}});
   var _he=window.hello;window.hello=function(){_he();var e=$("#hgreet");e.textContent=e.textContent.replace("Dra. Camila",nome)};
   ligaAtividade();
   /* rodapé do menu */
@@ -91,7 +97,7 @@ window.aplicaAcesso=function(){A=window.ACESSO;M=A.m;PER=A.eu.id!==M.id?A.eu:nul
   menuSalvar(cheio);
   $("#sbBio").onclick=function(){fecha();bio()};pintaEu();if(window.vendInicia)vendInicia();if(window.montaTabs)montaTabs(pv);go(SO?"orto":"home");if(window.retoma)retoma();
   if(PER){var f=document.createElement("div");f.id="faixa";f.setAttribute("role","status");f.innerHTML='<span>Você está usando o sistema como <b>'+H(M.nome)+'</b>. O que você alterar fica registrado no seu nome.</span><button type="button" class="btn">Voltar ao meu acesso</button>';f.querySelector("button").onclick=function(){this.disabled=true;A.voltar()};$("main").prepend(f);return}
-  (async function(){var fq=0;try{fq=+localStorage.getItem("clinica_fotoq")||0}catch(e){}if(!M.foto&&!ini&&Date.now()-fq>6048e5){try{localStorage.setItem("clinica_fotoq",String(Date.now()))}catch(e){}await pedeFoto(true)}
+  (async function(){if(window.CHAT)await CHAT.inicia();var visv=function(){return SO||!$("#home").classList.contains("hide")};if(window.ROTINA)await ROTINA.inicia(visv);if(semFoto()&&(SO||!$("#home").classList.contains("hide")))await pedeFoto(true);PRONTO=true;if(window.CHAT)CHAT.lembra();
     if(await A.bioOk()&&!A.bioFeita()){$("#sbBio").hidden=false;var ja;try{ja=localStorage.getItem("clinica_bioq")}catch(e){}if(!ja){try{localStorage.setItem("clinica_bioq","1")}catch(e){}
       var w=modal('<h3>Entrar com '+A.bioNome+'?</h3><p>Nas próximas vezes você entra neste aparelho sem digitar a senha.</p><div class="eqb"><button class="btn p" id="bS" type="button">Ativar</button><button class="btn" id="bN" type="button">Agora não</button></div>');w.q("#bN").onclick=w.x;w.q("#bS").onclick=async function(){w.q("#bS").disabled=true;if(await bio())w.x();else w.q("#bS").disabled=false}}else if(window.INST)INST.mostrar()}else if(window.INST)INST.mostrar()})()};
 

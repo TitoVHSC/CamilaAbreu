@@ -52,7 +52,7 @@ function venda(){var g=function(i){return document.getElementById(i)},c={};if(ty
 function ocupado(){if(document.documentElement.classList.contains("lock"))return !["lgE","lgP"].every(function(i){var e=document.getElementById(i);return !e||!e.value});
   if([].some.call(document.querySelectorAll(".mdl,#mtm,#fst,#tut,.ortj,.flt"),function(e){return !e.hidden&&vis(e)}))return true;
   if(typeof pdrOpen!=="undefined"&&pdrOpen&&vis(document.getElementById("pdv")))return true;
-  if(vis(document.getElementById("ef")))return true;
+  if(vis(document.getElementById("ef")))return true;if(window.CHAT&&CHAT.ocupado())return true;
   if([].some.call(document.querySelectorAll("#leads,#fluxo,#nf,#orto"),function(s){return [].some.call(s.querySelectorAll("textarea,input:not([type]),input[type=text],input[type=number],input[type=tel],input[type=email]"),function(i){return vis(i)&&i.value!==i.defaultValue})}))return true;
   return typeof S!=="undefined"&&Date.now()-(S.savedAt||0)<4000}
 function tenta(){if(!nova||idx||ocupado()||navigator.onLine===false)return;var r=null;try{r=venda()}catch(e){return}

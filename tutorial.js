@@ -20,11 +20,14 @@ home:function(){return gere()?["Home",[
   ["#hdia","Meta de venda por dia","É a meta do mês dividida pelos dias úteis (segunda a sexta), arredondada para a centena acima. A barra enche conforme as vendas de hoje."],
   ["#hat .kp","Avisos","O que pede ação: planejamentos parados, lembretes, leads esfriando, vendas sem CPF. Toque no aviso para ir direto à aba."],
   ["#hchart","Últimos 6 meses","Compare o faturamento mês a mês."],
+  ["#hpie","Principais vendedores","A fatia de cada vendedor no valor vendido no mês."],
   ["#hmeta","Meta do mês","Quanto já foi vendido e quanto falta, além do lucro real. Em <b>Alterar meta do mês</b> você vê a retrospectiva do mês anterior e define um novo valor."],
   ["#hcov","Custos cobertos","Quanto do custo fixo e variável do mês as vendas já cobriram."],
-  ["#hpend","Orçamentos recentes","Planejamentos dos últimos 60 dias que ainda não fecharam. Toque em um deles para abrir na venda."],
+  ["#afe","Afazeres da equipe","A lista diária de cada pessoa e o que já foi feito. Toque no nome para marcar, editar ou incluir tarefas. As setas mostram os dias anteriores."],
+  ["#hpend","Planejamentos em aberto","Os planejamentos que ainda não fecharam, do mais recente ao mais antigo. Toque em um deles para abrir na venda."],
+  ["#chB","Chat","Converse com a equipe. O número mostra as mensagens não lidas. Em <b>Da equipe</b> você acompanha as conversas entre colaboradores."],
   ["#hfe","Comemoração","Quando a meta do dia ou do mês é batida, toda a equipe vê uma festa na tela. Aqui você assiste a uma demonstração."]]]
- :["Home",[[null,"Bem-vindo","Esta é a sua página inicial. Quando a equipe bate a meta do dia, a comemoração aparece aqui."],["#hsell","Nova venda","Toque aqui para começar uma venda ou um orçamento."],[cel()?"#tabs":"#topnav","Suas abas",cel()?"Use esta barra para trocar de aba. Em <b>Menu</b> estão todas as que o seu acesso permite.":"Aqui ficam todas as abas que o seu acesso permite."]]]},
+ :["Home",[[null,"Bem-vindo","Esta é a sua página inicial. Quando a equipe bate a meta do dia, a comemoração aparece aqui."],["#afz","Afazeres de hoje","A sua lista do dia. Marque cada tarefa assim que terminar. Amanhã ela começa de novo."],["#hsell","Nova venda","Toque aqui para começar uma venda ou um orçamento."],["#hk .hkt","Mais populares","Os 3 procedimentos mais vendidos, por quantidade."],["#hdia","Meta do dia","Quanto a clínica já vendeu hoje e quanto falta para a meta."],["#hpie","Principais vendedores","A fatia de cada vendedor no valor vendido no mês."],["#hmeta","Meta do mês","Quanto já foi vendido no mês e quanto falta."],["#hpend","Planejamentos em aberto","Orçamentos esperando resposta. Toque em um deles para abrir."],["#chB","Chat","Converse com outra pessoa da equipe. O número mostra as mensagens que você ainda não leu."],[cel()?"#tabs":"#topnav","Suas abas",cel()?"Use esta barra para trocar de aba. Em <b>Menu</b> estão todas as que o seu acesso permite.":"Aqui ficam todas as abas que o seu acesso permite."]]]},
 calc:function(){return document.body.classList.contains("vorto")?["Venda de ortodontia",[
   [null,"Venda só de ortodontia","O contrato tem a instalação do aparelho e os boletos mensais de manutenção. São 4 passos, e você pode voltar a qualquer um tocando no título.",O1(1)],
   ["#ovS","Tipo de venda","<b>Procedimentos</b> para os tratamentos em geral, <b>Ortodontia</b> para só o aparelho e <b>Venda mista</b> para os dois juntos, em um pagamento único."],
@@ -33,7 +36,7 @@ calc:function(){return document.body.classList.contains("vorto")?["Venda de orto
   [".og .ot3","3. Agenda","Marque o dia e a hora da instalação. Se ainda não souber, deixe sem data e agende depois na aba Ortodontia.",O1(3)],
   [".og>.vgr","O contrato","Aqui você confere tudo o que o paciente vai pagar: instalação, boletos mensais, vencimentos e total. Muda conforme as suas escolhas.",O1(4)],
   [".og .ofb","4. Fechamento","<b>Fechar contrato</b> registra a venda e cria os boletos. <b>Salvar como proposta</b> guarda para o paciente decidir. Se faltar algo, o sistema mostra o que é.",O1(4)]]]
- :["Vender",[
+ :["Vendas",[
   [null,"Como fazer uma venda","São 4 passos: paciente, procedimentos, pagamento e fechamento. Cada passo pronto vira uma linha de resumo, e basta tocar nela para voltar.",P1(1)],
   ["#ovS","Tipo de venda","<b>Procedimentos</b> para os tratamentos em geral, <b>Ortodontia</b> para só o aparelho e <b>Venda mista</b> para os dois juntos, em um pagamento único."],
   ["#clopen","Importar do Clinicorp","Tem o orçamento em PDF do Clinicorp? Envie aqui e o sistema preenche a venda. Confira os dados antes de fechar."],
@@ -58,7 +61,7 @@ pend:function(){return["Planejamentos",[
   ["#ptab [data-open]","Abrir na calculadora","Use para mudar procedimentos, valores ou forma de pagamento.",function(){dPend(true)}],
   ["#ptab .ocard .rj","Reprovar","O paciente desistiu? O orçamento vai para a aba <b>Reprovados</b> e pode ser reaberto depois.",function(){dPend(true)}],
   ["#ppdf","PDF dos orçamentos","Marque um ou mais orçamentos e gere um PDF, completo ou na versão do paciente.",function(){dPend(true)}]],function(){var a=!!acha("#pback");return function(){dPend(a)}}]},
-hist:function(){return["Histórico",[
+hist:function(){return["Histórico de vendas",[
   [null,"Todas as vendas fechadas","Aqui ficam as vendas pagas. As manutenções de ortodontia ainda não recebidas aparecem como <b>Pendente</b> e não contam no faturado."],
   ["#hsq","Buscar","Digite o nome do paciente. A busca olha todos os meses."],
   ["#hkp .fch2","Período","Veja o mês atual, o anterior, os últimos 90 dias ou tudo."],

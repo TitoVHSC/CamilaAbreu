@@ -29,7 +29,7 @@ function semV(){var n=lines.filter(function(l){return !(num(l.v)>0)}).length;ret
 var TX=false;
 function taxas(){var pg=$("#pay").value,cd=/^(Déb|Créd)/.test(pg),b=$("#txO");b.setAttribute("aria-pressed",String(TX));b.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'+(TX?'<path d="M4 4l16 16"/>':"")+"</svg><span>"+(TX?"Ocultar taxas":"Ver taxas")+"</span>";
   document.querySelectorAll("#brandSw [data-b]").forEach(function(e){var s=e.querySelector("small");if(!TX||!cd){if(s)s.remove();return}if(!s){s=document.createElement("small");e.appendChild(s)}s.textContent="taxa "+num(S.tb&&S.tb[e.dataset.b]&&S.tb[e.dataset.b][pg]).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+"%"});
-  $("#mopT").textContent=cd?"Taxa e imposto":"Imposto";$("#mopR").textContent=(cd?(rep?"paciente paga a taxa":"clínica absorve a taxa")+" · ":"")+(imp?"com imposto de "+num(S.aliq)+"%":"sem imposto (CPF)")}
+  $("#mopT").textContent=cd?"Taxa e imposto":"Imposto";$("#mopR").textContent=""}
 $("#txO").onclick=function(){TX=!TX;taxas()};$("#brandSw").addEventListener("click",taxas);
 window.mostraValores=function(v){if(OC===!v)return;OC=!v;try{sessionStorage.setItem("abreu_ocv",OC?"1":"")}catch(e){}oculta();sinc()};
 $("#vgO").onclick=function(){mostraValores(OC)};
@@ -95,6 +95,11 @@ autoPac(PA,$("#pacL"),function(o){PA.value=o.n;if(o.cpf)$("#cpf").value=o.cpf;if
 new MutationObserver(function(){var t=$("#autoSt").textContent;if(/✓$/.test(t)&&AT!==4)toast(t)}).observe($("#autoSt"),{childList:true,characterData:true,subtree:true});
 var tm;function logo(){clearTimeout(tm);tm=setTimeout(sinc,60)}
 new MutationObserver(logo).observe($("#out"),{attributes:true,attributeFilter:["data-s"]});["input","change","click"].forEach(function(v){$("#calc").addEventListener(v,logo)});
-var _go=window.go;window.go=function(v){var r=_go.apply(this,arguments);if(v==="calc"){atalhos();sinc()}return r};
+/* Vendas abre em tela cheia: o menu lateral recolhe e volta ao sair, se foi a tela que recolheu */
+var REC=false,sbA=function(){return document.body.classList.contains("sbo")};$("#sbT").addEventListener("click",function(){REC=false});
+var _go=window.go;window.go=function(v){var r=_go.apply(this,arguments),d=!isMob(),na=!$("#calc").classList.contains("hide")||!$("#hist").classList.contains("hide");
+  if(d&&v==="calc"&&na&&sbA()){var f=$("#sidebar").contains(document.activeElement);sbSet(false);REC=true;if(f)$("#sbT").focus({preventScroll:true})}
+  else if(REC&&!na){REC=false;if(d&&!sbA())sbSet(true)}
+  if(v==="calc"){atalhos();sinc()}return r};
 vendePasso(1,true);VIU={};abre();atalhos();sinc();
 })();
