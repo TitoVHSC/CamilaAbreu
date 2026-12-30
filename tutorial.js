@@ -42,7 +42,7 @@ calc:function(){return document.body.classList.contains("vorto")?["Venda de orto
   ["#ven","Vendedor",gere()?"Escolha quem fechou a venda. Só a Dra. Camila e o administrador podem trocar o vendedor.":"Já vem com o seu nome, pelo login. É ele que recebe a comissão da venda.",P1(1)],
   [".bpr","2. Procedimentos","Digite parte do nome para buscar, ou use os botões abaixo com os mais vendidos. Um toque já adiciona.",P1(2)],
   [".emg","Atendimento emergencial","Ligue quando for consulta ou atendimento de urgência: o custo adicional entra no orçamento.",P1(2)],
-  ["#vgr","Lista de procedimentos","Informe quantidade, dente (em implantes e extrações, ex.: 34A) e o valor cobrado. <b>Usar</b> aplica o valor sugerido, e o <b>✕</b> remove.",P1(2),"Ao adicionar o primeiro procedimento, a lista dele abre "+(cel()?"logo abaixo":"à direita")+". Nela você informa quantidade, dente (em implantes e extrações, ex.: 34A) e o valor cobrado.",".st2"],
+  ["#vgr","Lista de procedimentos","Informe quantidade, dente (em implantes e extrações, ex.: 34A) e o valor cobrado. <b>Usar</b> aplica o valor sugerido, e o <b>✕</b> remove. <b>Ocultar valores</b> deixa só o que vai ser feito, útil com o paciente ao lado.",P1(2),"Ao adicionar o primeiro procedimento, a lista dele abre "+(cel()?"logo abaixo":"à direita")+". Nela você informa quantidade, dente (em implantes e extrações, ex.: 34A) e o valor cobrado.",".st2"],
   ["#payCard .chips","3. Pagamento","Escolha a forma de pagamento. No crédito e no boleto parcelado, os botões mostram o valor de cada parcela. Em <b>Entrada + restante</b>, parte é paga à vista.",P1(3)],
   ["#mop","Imposto","Marque <b>Sem imposto</b> quando o valor for recebido no CPF. Essa venda não entra na lista de emissão de NF.",P1(3)],
   ["#out","4. Conferir","Veja quanto o paciente paga e quanto passar na maquininha.",P1(4)],
@@ -108,7 +108,7 @@ reprov:function(){return["Reprovados",[
 "cus-proc":function(){var a=function(){dCus(true)};return["Custo por procedimento",[
   [null,"Preço, custo e lucro de cada procedimento","É daqui que saem o valor de tabela, o valor sugerido e o lucro mostrados na venda.",function(){dCus(false)}],
   ["#ctab .srch","Buscar","Digite o nome para achar o procedimento.",function(){dCus(false)}],
-  ["#ctab .pcard .phd","Abrir o cartão","Toque no nome para abrir ou fechar. Vamos abrir este como exemplo.",function(){dCus(false)}],
+  ["#ctab .pcard .phd","Abrir o cartão","Toque no nome para abrir ou fechar. Em <b>Editar</b> você muda nome, cadeira, preço e custo. Vamos abrir este como exemplo.",function(){dCus(false)}],
   ["#ctab .pcard .ppr","Preço de venda","O valor de tabela, que já entra preenchido na venda.",a],
   ["#ctab .pcard table","Custos","Lance os insumos, o custo de material ou laboratório e as <b>horas de cadeira</b> usadas.",a],
   ["#nn","Novo procedimento","Falta algum? Preencha nome, preço e cadeira e toque em adicionar.",function(){dCus(false)}],
