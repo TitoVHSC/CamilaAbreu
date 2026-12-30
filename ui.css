@@ -308,8 +308,11 @@ body.sbo .sbT{left:auto!important;right:16px!important;top:calc(14px + env(safe-
 .row.r2{transition:row-gap .3s}.ocv .row.r2{row-gap:0}.ocv .row.r2>.pdet{margin-top:10px!important}
 @media(max-width:900px){#calc #vgO{min-height:42px}}
 @media(prefers-reduced-motion:reduce){.pvl,.row.r2{transition:none}}
-#calc:has(.vgr.ocv) #cbar span{display:none}#calc:has(.vgr.ocv) #cbar{justify-content:center}
 /* editar procedimento */
 #epm form{text-align:left}#epm label{display:block;margin-top:12px}#epm label.rgc{display:flex;align-items:center;gap:10px;min-height:40px;margin-top:8px;font-size:14.5px}#epm .rgc input{width:20px;height:20px;flex:none}#epE{margin:4px 0 0;min-height:0;font-size:13.5px}#epm .g2{margin-top:0;align-items:end}.pcard .phd .ped{flex:none;min-height:36px;padding:0 12px;font-size:13px}
 @media(max-width:900px){.pcard .phd .ped{width:40px;min-height:40px;padding:0;font-size:0;margin-left:0}.pcard .phd .ped::before{content:"";width:18px;height:18px;margin:auto;display:block;background:currentColor;-webkit-mask:var(--lap) center/contain no-repeat;mask:var(--lap) center/contain no-repeat}.pcard .phd{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:4px 10px}.pcard .phd::after{grid-area:1/5/3;margin:0;padding:0}.pcard .phd .pnum{grid-area:1/1/3}.pcard .phd .ptt{grid-area:1/2;min-width:0}.pcard .phd .pmini{grid-area:2/2;margin:0;text-align:left;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.pcard .phd .ped{grid-area:1/3/3}.pcard .phd [data-x]{grid-area:1/4/3;margin:0}.pcard .phd .chip,.pcard.pcol .phd [data-x]{display:none}}
 .pcard{--lap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4'/%3E%3C/svg%3E")}
+
+.bdh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.bdh label{margin:0!important}#calc #txO{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:36px;padding:0 11px;font-size:13px;font-weight:600;border-radius:99px}#brandSw .btn small{font-size:12px;font-weight:500;opacity:.85;font-variant-numeric:tabular-nums}.mop .mopb{margin-bottom:16px}
+@media(max-width:900px){#calc #txO{min-height:42px}}
+#brandSw .btn:has(small){flex-wrap:wrap;row-gap:1px;padding-block:7px}#brandSw .btn small{flex:0 0 100%;text-align:center;white-space:nowrap}
