@@ -247,6 +247,9 @@ function faltaO(f,prop){var L=pessoa(f.pac,f.cpf,f.tel,prop,["#ofn","#ofc","#oft
 var OP={at:1,viu:{},ab:{}},OPF=null;
 window.ortoPasso=function(n,quieto){n=+n;OP.viu[OP.at]=1;OP.at=n;var g=$("#ovF .og");if(!g)return;g.dataset.s=n;g.classList.remove("par");g.querySelectorAll(".stp").forEach(function(s){var o=+s.dataset.ot===n;s.classList.toggle("ab",o);s.querySelector(".sth").setAttribute("aria-expanded",String(o))});passosO();if(quieto)return;
   var t=$("#ovF .ot"+n).getBoundingClientRect().top;if(t<70||t>innerHeight*.5)scrollTo({top:Math.max(0,scrollY+t-80),behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})};
+/* contrato em andamento: guardado e devolvido pela atualização automática */
+window.ortoRascunho=function(){var f=FM;return MD===1&&f&&(f.id||f.pac||f.cpf||f.tel||f.obs||f.ad||f.lead!==null)?{f:f,o:OP}:null};
+window.ortoRetoma=function(x){FM=x.f;OPF=FM;OP=x.o;modo(1);passosO()};
 var CU={"#ofn":"Nome","#ofc":"CPF","#oft":"Telefone","#ofd":"Data","#of0":"Mês da entrada","#ofa":"Dia da instalação","#ofh":"Horário"};
 function passosO(){var f=FM,g=$("#ovF .og");if(!g||!f)return;var C=CF(),L=faltaO(Object.assign({},f),false),F={1:[],2:[],3:[],4:[]},cu=function(x){return CU[x[1]]||"Lead"};L.forEach(function(x){F[/^#(ofa|ofh)$/.test(x[1])?3:x[1]==="#of0"?2:1].push(cu(x))});
   var k=f.pm==="Crédito"?f.px:1,mq=naMaq(C.vi,f.pm==="Crédito"?"Crédito "+f.px+"x":f.pm,f.brand),pg=f.pm==="Programada",tx=pg?f.px+(f.px>1?" boletos de ":" boleto de ")+R(C.vi/f.px):f.pm==="Crédito"?"Crédito "+k+"x de "+R(mq/k)+" · "+f.brand:f.pm+(f.pm==="Débito"?" · "+f.brand:"")+", "+R(mq);

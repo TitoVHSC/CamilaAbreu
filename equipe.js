@@ -89,7 +89,7 @@ window.aplicaAcesso=function(){A=window.ACESSO;M=A.m;PER=A.eu.id!==M.id?A.eu:nul
   var bio=async function(){try{await A.bioCadastrar();$("#sbBio").hidden=true;toast("Entrada por biometria ativada ✓");return true}catch(e){toast(A.bioErr(e));return false}};
   if(window.INST&&INST.pode()){$("#sbIns").hidden=false;$("#sbIns").onclick=function(){fecha();INST.abrir()}}
   menuSalvar(cheio);
-  $("#sbBio").onclick=function(){fecha();bio()};pintaEu();if(window.vendInicia)vendInicia();if(window.montaTabs)montaTabs(pv);go(SO?"orto":"home");
+  $("#sbBio").onclick=function(){fecha();bio()};pintaEu();if(window.vendInicia)vendInicia();if(window.montaTabs)montaTabs(pv);go(SO?"orto":"home");if(window.retoma)retoma();
   if(PER){var f=document.createElement("div");f.id="faixa";f.setAttribute("role","status");f.innerHTML='<span>Você está usando o sistema como <b>'+H(M.nome)+'</b>. O que você alterar fica registrado no seu nome.</span><button type="button" class="btn">Voltar ao meu acesso</button>';f.querySelector("button").onclick=function(){this.disabled=true;A.voltar()};$("main").prepend(f);return}
   (async function(){var fq=0;try{fq=+localStorage.getItem("clinica_fotoq")||0}catch(e){}if(!M.foto&&!ini&&Date.now()-fq>6048e5){try{localStorage.setItem("clinica_fotoq",String(Date.now()))}catch(e){}await pedeFoto(true)}
     if(await A.bioOk()&&!A.bioFeita()){$("#sbBio").hidden=false;var ja;try{ja=localStorage.getItem("clinica_bioq")}catch(e){}if(!ja){try{localStorage.setItem("clinica_bioq","1")}catch(e){}
