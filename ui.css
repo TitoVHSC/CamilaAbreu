@@ -325,8 +325,6 @@ body.sbo .sbT{left:auto!important;right:16px!important;top:calc(14px + env(safe-
 .hin .pbar i{transform-origin:left;animation:hcresce .8s cubic-bezier(.2,.7,.2,1)}.hin .hb i{transform-origin:bottom;animation:hsobe .7s cubic-bezier(.2,.7,.2,1)}.hin .pz svg{animation:hgira .7s cubic-bezier(.2,.7,.2,1)}.hin .pz li,.hin .hkc,.hin .hpi{animation:hent .35s ease-out backwards}.hin .hkc:nth-child(2),.hin .pz li:nth-child(2){animation-delay:.05s}.hin .hkc:nth-child(3),.hin .pz li:nth-child(3){animation-delay:.1s}.hin .hkc:nth-child(4),.hin .pz li:nth-child(n+4){animation-delay:.15s}
 @media(max-width:760px){body.eqp .hgrid,body.eqp .hk{grid-template-columns:minmax(0,1fr)!important}.pz{grid-template-columns:110px minmax(0,1fr);gap:16px}}
 @media(prefers-reduced-motion:reduce){.hin *{animation:none!important}}
-/* ===== Vendas: nova venda e histórico ===== */
-.vsb{margin-bottom:14px}#calc>.vsb+*{margin-top:0}
 /* ===== CRM: colunas um pouco menores ===== */
 @media(min-width:901px){.cl{flex-basis:258px}}.cl header{padding:9px 12px}.cl h3{font-size:14.5px}.lc{font-size:13px;border-radius:10px;border-left-width:4px}.lc>*{margin-inline:10px}.lc .lt{margin-top:10px}.lc .ln2{font-size:14px}.lc .inf{font-size:12.5px}.lbar{margin-top:9px!important}.lbar>*{min-height:46px;font-size:11px;gap:2px;padding:4px 2px}.lbar svg{width:16px;height:16px}
 @media(max-width:900px){.cl{flex-basis:min(78vw,300px)}}

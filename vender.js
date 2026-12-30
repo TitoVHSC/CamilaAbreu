@@ -95,9 +95,9 @@ autoPac(PA,$("#pacL"),function(o){PA.value=o.n;if(o.cpf)$("#cpf").value=o.cpf;if
 new MutationObserver(function(){var t=$("#autoSt").textContent;if(/✓$/.test(t)&&AT!==4)toast(t)}).observe($("#autoSt"),{childList:true,characterData:true,subtree:true});
 var tm;function logo(){clearTimeout(tm);tm=setTimeout(sinc,60)}
 new MutationObserver(logo).observe($("#out"),{attributes:true,attributeFilter:["data-s"]});["input","change","click"].forEach(function(v){$("#calc").addEventListener(v,logo)});
-/* Vendas abre em tela cheia: o menu lateral recolhe e volta ao sair, se foi a tela que recolheu */
+/* Vender abre em tela cheia: o menu lateral recolhe e volta ao sair, se foi a tela que recolheu */
 var REC=false,sbA=function(){return document.body.classList.contains("sbo")};$("#sbT").addEventListener("click",function(){REC=false});
-var _go=window.go;window.go=function(v){var r=_go.apply(this,arguments),d=!isMob(),na=!$("#calc").classList.contains("hide")||!$("#hist").classList.contains("hide");
+var _go=window.go;window.go=function(v){var r=_go.apply(this,arguments),d=!isMob(),na=!$("#calc").classList.contains("hide");
   if(d&&v==="calc"&&na&&sbA()){var f=$("#sidebar").contains(document.activeElement);sbSet(false);REC=true;if(f)$("#sbT").focus({preventScroll:true})}
   else if(REC&&!na){REC=false;if(d&&!sbA())sbSet(true)}
   if(v==="calc"){atalhos();sinc()}return r};

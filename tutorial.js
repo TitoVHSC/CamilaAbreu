@@ -36,7 +36,7 @@ calc:function(){return document.body.classList.contains("vorto")?["Venda de orto
   [".og .ot3","3. Agenda","Marque o dia e a hora da instalação. Se ainda não souber, deixe sem data e agende depois na aba Ortodontia.",O1(3)],
   [".og>.vgr","O contrato","Aqui você confere tudo o que o paciente vai pagar: instalação, boletos mensais, vencimentos e total. Muda conforme as suas escolhas.",O1(4)],
   [".og .ofb","4. Fechamento","<b>Fechar contrato</b> registra a venda e cria os boletos. <b>Salvar como proposta</b> guarda para o paciente decidir. Se faltar algo, o sistema mostra o que é.",O1(4)]]]
- :["Vendas",[
+ :["Vender",[
   [null,"Como fazer uma venda","São 4 passos: paciente, procedimentos, pagamento e fechamento. Cada passo pronto vira uma linha de resumo, e basta tocar nela para voltar.",P1(1)],
   ["#ovS","Tipo de venda","<b>Procedimentos</b> para os tratamentos em geral, <b>Ortodontia</b> para só o aparelho e <b>Venda mista</b> para os dois juntos, em um pagamento único."],
   ["#clopen","Importar do Clinicorp","Tem o orçamento em PDF do Clinicorp? Envie aqui e o sistema preenche a venda. Confira os dados antes de fechar."],

@@ -2,7 +2,7 @@
 (function(){
 "use strict";
 var $=function(s){return document.querySelector(s)},H=function(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
-var PERM=[["calc","Vendas — registrar"],["pend","Planejamentos"],["hist","Vendas — histórico"],["rel-com","Comissões — só as próprias"],["rel-com-all","Comissões — de todos"],["rel-ven","Relatório de vendas"],["reprov","Reprovados"],["rel-nf","Vendas a emitir NF"],["lucro","Ver lucro e resultado da clínica"],["cus","Custos (todas as abas)"],["fluxo","Fluxo do mês"],["indic","Indicações"],["leads","CRM"],["orto","Ortodontia (gestão completa)"],["orto-resp","Ortodontia — só agenda, ficha clínica e comissão da dentista"]];
+var PERM=[["calc","Vender"],["pend","Planejamentos"],["hist","Histórico de vendas (pelo Home)"],["rel-com","Comissões — só as próprias"],["rel-com-all","Comissões — de todos"],["rel-ven","Relatório de vendas"],["reprov","Reprovados"],["rel-nf","Vendas a emitir NF"],["lucro","Ver lucro e resultado da clínica"],["cus","Custos (todas as abas)"],["fluxo","Fluxo do mês"],["indic","Indicações"],["leads","CRM"],["orto","Ortodontia (gestão completa)"],["orto-resp","Ortodontia — só agenda, ficha clínica e comissão da dentista"]];
 var css=document.createElement("style");css.textContent=
 "#sidebar{display:flex;flex-direction:column}#sbUser{margin-top:auto;padding-top:16px;display:grid;gap:8px}#sbUser .eu{display:flex;align-items:center;gap:10px;min-width:0}#sbUser .eu b{display:block;overflow-wrap:anywhere;font-size:14px}#sbUser .eu button{font-size:12px;padding:6px 0}#sbUser>.btn{width:100%;min-height:44px}"+
 ".av{flex:none;border-radius:50%;object-fit:cover;background:#e6d9bd;color:#5f4614;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-family:Georgia,serif}"+
@@ -52,12 +52,10 @@ function ligaAtividade(){try{FL=JSON.parse(localStorage.getItem("clinica_log")||
   var _sb=window.saveBlob;window.saveBlob=function(b,f){anota(/^backup/.test(f)?"Exportou backup":"Baixou arquivo","pdf",f);return _sb.apply(this,arguments)};
   $("#bkF").addEventListener("change",function(e){if(e.target.files[0])anota("Selecionou backup para importar","pdf",e.target.files[0].name)},true);
   document.addEventListener("visibilitychange",function(){if(document.hidden)envia()})}
-var NOMES={home:"Home",calc:"Vendas",pend:"Planejamentos",hist:"Histórico de vendas","rel-com":"Comissões","rel-ven":"Relatório de vendas",reprov:"Reprovados","rel-nf":"Vendas a emitir NF","cus-plan":"Planejamento mensal","cus-orc":"Orçamento da clínica","cus-proc":"Custo por procedimento","cus-tax":"Taxas da maquininha",fluxo:"Fluxo do mês",indic:"Indicações",leads:"CRM",orto:"Ortodontia",acessos:"Acessos"};
+var NOMES={home:"Home",calc:"Vender",pend:"Planejamentos",hist:"Histórico de vendas","rel-com":"Comissões","rel-ven":"Relatório de vendas",reprov:"Reprovados","rel-nf":"Vendas a emitir NF","cus-plan":"Planejamento mensal","cus-orc":"Orçamento da clínica","cus-proc":"Custo por procedimento","cus-tax":"Taxas da maquininha",fluxo:"Fluxo do mês",indic:"Indicações",leads:"CRM",orto:"Ortodontia",acessos:"Acessos"};
 function viu(v){if(NOMES[v]&&telas.indexOf(v)<0){telas.push(v);anota("Usou o sistema","uso","",{telas:telas.map(function(x){return NOMES[x]}).join(", ")},SES)}}
 
 /* ---------- aplica o perfil ---------- */
-/* Vendas: registrar e consultar no mesmo lugar */
-function abasVenda(pv){if(!pv("calc")||!pv("hist"))return;[["calc","#calc"],["hist","#hist"]].forEach(function(x){var d=document.createElement("div");d.className="sgm vsb";d.setAttribute("role","group");d.setAttribute("aria-label","Vendas");d.innerHTML='<button type="button" aria-pressed="'+(x[0]==="calc")+'">Nova venda</button><button type="button" aria-pressed="'+(x[0]==="hist")+'">Histórico</button>';d.firstChild.onclick=function(){if(x[0]!=="calc")go("calc")};d.lastChild.onclick=function(){if(x[0]!=="hist")go("hist")};$(x[1]).prepend(d)})}
 /* ao abrir o Home: anima os gráficos e, enquanto não houver foto de perfil, pede uma */
 var PRONTO=false,tH;
 function semFoto(){return !M.foto&&!ini&&!PER&&!document.querySelector(".mdl:not([hidden]),#tut")}
@@ -71,19 +69,19 @@ window.aplicaAcesso=function(){A=window.ACESSO;M=A.m;PER=A.eu.id!==M.id?A.eu:nul
   var nav=$("#topnav");
   if(pv("acessos")){var b=document.createElement("button");b.dataset.go="acessos";b.innerHTML='<svg class="ni" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Acessos</span>';b.onclick=function(){go("acessos");scrollTo({top:0});if(window.isMob&&isMob())sbSet(false)};nav.appendChild(b);
     var s=document.createElement("section");s.id="acessos";s.className="hide";$("#leads").after(s)}
-  nav.querySelectorAll("[data-go]").forEach(function(b){b.style.display=b.dataset.go==="hist"||!pv(b.dataset.go)&&!(b.dataset.go==="calc"&&pv("hist"))?"none":""});abasVenda(pv);
+  nav.querySelectorAll("[data-go]").forEach(function(b){b.style.display=b.dataset.go==="hist"||!pv(b.dataset.go)?"none":""});
   nav.querySelectorAll(".ddb").forEach(function(b){var g=$("#m-"+b.dataset.dd);if(![].some.call(g.children,function(x){return x.style.display!=="none"})){b.style.display="none";g.style.display="none"}});
   $("#hsell").style.display=pv("calc")?"":"none";
   $("#lgOut").hidden=true;
   if(!A.pode("lucro"))$("#rlucro").checked=false;
   /* navegação */
-  var _go=window.go;window.go=function(v){if(v==="calc"&&!pv(v)&&pv("hist"))v="hist";if(!pv(v)){toast("Seu perfil não tem acesso a esta tela.");return}
+  var _go=window.go;window.go=function(v){if(!pv(v)){toast("Seu perfil não tem acesso a esta tela.");return}
     viu(v);B.toggle("wcrm",v==="leads");if(v!=="calc")simula();
     var ac=$("#acessos");if(ac)ac.classList.toggle("hide",v!=="acessos");B.toggle("socom",v==="rel-com"&&propria);
     if(v==="rel-ven"&&propria)window.rsel=new Set();
     if(v==="acessos"){document.querySelectorAll("main>section,#acessos~section").forEach(function(x){if(x.id&&x.id!=="acessos"&&x.id!=="horas")x.classList.add("hide")});["home","calc","pend","custos","taxas","indic","rel","hist","reprov","nf","fluxo","leads","orto"].forEach(function(t){$("#"+t).classList.add("hide")});
       document.querySelectorAll("#topnav [data-go]").forEach(function(b){var o=b.dataset.go===v;b.classList.toggle("on",o);b.setAttribute("aria-current",o?"page":"false")});document.querySelectorAll("#topnav .ddb").forEach(function(b){b.classList.remove("on")});$("#crumb").innerHTML="";B.remove("fw");abreAcessos();return}
-    _go(v);if(v==="hist"){document.querySelectorAll("#topnav .ddb").forEach(function(b){b.classList.remove("on")});document.querySelectorAll("#topnav [data-go]").forEach(function(b){var o=b.dataset.go==="calc";b.classList.toggle("on",o);b.setAttribute("aria-current",o?"page":"false")});$("#crumb").innerHTML=""}if(v==="home"){entraHome();if(PRONTO&&window.ROTINA)ROTINA.carrega()}};
+    _go(v);if(v==="hist"){document.querySelectorAll("#topnav .ddb").forEach(function(b){b.classList.remove("on")});document.querySelectorAll("#topnav [data-go]").forEach(function(b){var o=b.dataset.go==="home";b.classList.toggle("on",o);b.setAttribute("aria-current",o?"page":"false")});$("#crumb").innerHTML=""}if(v==="home"){entraHome();if(PRONTO&&window.ROTINA)ROTINA.carrega()}};
   var _rel=window.renderRel;window.renderRel=function(){if(rmode==="com"&&propria)window.rsel=new Set([M.com_nome||"\u0000"]);_rel()};
   ["openPend","openHist"].forEach(function(f){var o=window[f];window[f]=function(){if(!pv("calc")){toast("Seu perfil não registra vendas.");return}return o.apply(this,arguments)}});
   var _he=window.hello;window.hello=function(){_he();var e=$("#hgreet");e.textContent=e.textContent.replace("Dra. Camila",nome)};
