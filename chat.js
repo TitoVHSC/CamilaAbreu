@@ -94,11 +94,18 @@ function aviso(){if(modo==="eq")return"";if(!temPush())return ios&&!app()&&windo
 var bin=function(s){return Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),function(c){return c.charCodeAt(0)})};
 async function inscreve(){var r=await navigator.serviceWorker.ready,s=await r.pushManager.getSubscription();if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bin((await avisos({acao:"chave"})).pub)});var j=s.toJSON();await rpc("push_salvar",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth})}
 async function ativa(b){b.disabled=true;b.textContent="Ativando…";var p="default";try{p=await Notification.requestPermission();if(p==="granted"){await inscreve();toast("Avisos ativados neste aparelho ✓")}}catch(e){toast("Não foi possível ativar os avisos. Tente de novo.")}if(aberta&&!at)lista()}
+/* convite para ativar os avisos: a cada 7 dias, até a pessoa ativar ou bloquear. O navegador só aceita o pedido a partir de um toque */
+function convida(){return new Promise(function(fim){var K="abreu_avisos_"+ME,u=0;try{u=+localStorage.getItem(K)||0}catch(e){}
+  if(!A||!Object.keys(PS).length||A.eu.id!==A.m.id||!temPush()||Notification.permission!=="default"||Date.now()-u<6048e5||document.querySelector(".mdl:not([hidden]),#tut"))return fim();
+  try{localStorage.setItem(K,String(Date.now()))}catch(e){}
+  var f=document.activeElement,d=document.createElement("div");d.className="mdl";d.id="avj";d.innerHTML='<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="avT"><span class="avi">'+svg(SINO,30)+'</span><h3 id="avT">Receber avisos do chat?</h3><p>Quando alguém da equipe mandar mensagem, este aparelho avisa você, mesmo com o sistema fechado.</p><div class="mact"><button type="button" class="btn" id="avN">Agora não</button><button type="button" class="btn p" id="avS">Ativar avisos</button></div></div>';document.body.appendChild(d);
+  var x=function(){document.removeEventListener("keydown",k,true);d.remove();if(f&&f.isConnected)f.focus({preventScroll:true});fim()},k=function(e){if(e.key==="Escape"){e.stopPropagation();x()}};document.addEventListener("keydown",k,true);
+  $("#avN").onclick=x;$("#avS").onclick=async function(){$("#avN").disabled=true;await ativa(this);x()};$("#avS").focus({preventScroll:true})})}
 async function desliga(){try{var r=await navigator.serviceWorker.getRegistration(),s=r&&r.pushManager&&await r.pushManager.getSubscription();if(s){await rpc("push_remover",{p_endpoint:s.endpoint});await s.unsubscribe()}}catch(e){}try{if(navigator.clearAppBadge)await navigator.clearAppBadge()}catch(e){}}
 if("serviceWorker"in navigator)navigator.serviceWorker.addEventListener("message",function(e){if(e.data&&/^[0-9a-f-]{36}$/.test(e.data.chat||"")&&A)abre(e.data.chat)});
 
 /* ---- início: chamado depois do login ---- */
-window.CHAT={abre:abre,ocupado:function(){return aberta&&rasc()},lembra:lembra,naoLidas:naoLidas,_chegou:chegou,
+window.CHAT={abre:abre,convida:convida,ocupado:function(){return aberta&&rasc()},lembra:lembra,naoLidas:naoLidas,_chegou:chegou,
  inicia:async function(){A=window.ACESSO;ME=A.eu.id;ADM=A.eu.papel!=="equipe";
   var sair=A.sair;A.sair=async function(){await Promise.race([desliga(),new Promise(function(r){setTimeout(r,2500)})]);return sair()};
   var alvo=(/[#&]chat=([0-9a-f-]{36})/.exec(location.hash)||[])[1];if(alvo)history.replaceState(null,"",location.pathname);
