@@ -39,6 +39,7 @@ calc:function(){return document.body.classList.contains("vorto")?["Venda de orto
  :["Vender",[
   [null,"Como fazer uma venda","São 4 passos: paciente, procedimentos, pagamento e fechamento. Cada passo pronto vira uma linha de resumo, e basta tocar nela para voltar.",P1(1)],
   ["#ovS","Tipo de venda","<b>Procedimentos</b> para os tratamentos em geral, <b>Ortodontia</b> para só o aparelho e <b>Venda mista</b> para os dois juntos, em um pagamento único."],
+  ["#dupV","Duplicar venda","Salva esta venda como pendente, no nome do paciente, e abre outra igual para você alterar."],
   ["#clopen","Importar do Clinicorp","Tem o orçamento em PDF do Clinicorp? Envie aqui e o sistema preenche a venda. Confira os dados antes de fechar."],
   ["#pac","1. Paciente","Comece a digitar o nome: se o paciente já existir, CPF e telefone são preenchidos. O botão <b>Hoje</b> coloca a data de hoje.",P1(1)],
   ["#leadCard","A pergunta do lead","É obrigatória em todo orçamento. Responda <b>Sim</b> só se o contato foi trazido por essa pessoa e o paciente compareceu à clínica.",P1(1)],

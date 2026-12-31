@@ -95,6 +95,15 @@ autoPac(PA,$("#pacL"),function(o){PA.value=o.n;if(o.cpf)$("#cpf").value=o.cpf;if
 new MutationObserver(function(){var t=$("#autoSt").textContent;if(/✓$/.test(t)&&AT!==4)toast(t)}).observe($("#autoSt"),{childList:true,characterData:true,subtree:true});
 var tm;function logo(){clearTimeout(tm);tm=setTimeout(sinc,60)}
 new MutationObserver(logo).observe($("#out"),{attributes:true,attributeFilter:["data-s"]});["input","change","click"].forEach(function(v){$("#calc").addEventListener(v,logo)});
+/* Duplicar venda: guarda esta como pendente no nome do paciente e abre outra igual. Venda já fechada do histórico não é mexida: só abre a cópia */
+$("#dupV").onclick=function(){if(!lines.length){toast("Adicione um procedimento antes de duplicar.");vendePasso(2);return}var nome=$("#pac").value.trim(),h=editHist&&(S.hist||[]).find(function(x){return x.id===editHist});
+  if(h){var l=lines.find(ehL);if(l){toast("Venda com ortodontia já fechada não pode ser duplicada.");return}var c=window.vendaCopia();openPend(h.id,c);editHist=null;editPend=null;stPend=true;syncSt();calc();pronta("Cópia de "+nome+" aberta. A venda original continua no Histórico.");return}
+  var era=stPend,antes=JSON.stringify((S.pend||[]).map(function(x){return[x.id,x.ts]}));stPend=true;syncSt();saveSale();
+  if(JSON.stringify((S.pend||[]).map(function(x){return[x.id,x.ts]}))===antes||$("#sbm").hidden){stPend=era;syncSt();return}
+  $("#sbm_n").click();pronta("Venda de "+nome+" salva como pendente. Esta é a cópia.")};
+function pronta(t){vendePasso(2,true);sinc();var a=$("#autoSt");a.className="mu";a.textContent=t;toast(t);scrollTo({top:0,behavior:calmo.matches?"auto":"smooth"})}
+/* tudo o que está na tela, para abrir de novo como cópia; o bônus do lead fica só na primeira */
+window.vendaCopia=function(){return Object.assign({lines:JSON.parse(JSON.stringify(lines)),pac:$("#pac").value,dv:$("#dtv").value,ind:$("#ind").value,ven:$("#ven").value,cpf:$("#cpf").value,tel:$("#tel").value,pm:$("#pay").dataset.pm||"PIX",parc:$("#parc").value,brand:brand,rep:rep,sp:sp,ev:$("#entv").value,imp:imp,marg:$("#marg").value,pdv:pdVal,pdt:pdTxt,lead:leadV===null?null:false,obs:$("#obs").value},emDa())};
 /* ao tocar em Vendas com uma venda começada: continuar ou fazer uma nova. Só vale para o toque da pessoa; abrir um planejamento ou uma venda do histórico não pergunta */
 function andamento(){var o=window.ortoRascunho&&ortoRascunho();if(o)return{n:o.f.pac,d:"Ortodontia",ed:!!o.f.id};if(window.ortoModo&&ortoModo()===1)return null;
   if(!lines.length&&!editPend&&!editHist&&!$("#emerg").checked&&!["#pac","#cpf","#tel","#obs"].some(function(i){return $(i).value.trim()}))return null;
