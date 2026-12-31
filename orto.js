@@ -169,7 +169,8 @@ function pessoa(pac,cpf,tel,prop,S0){var L=[];cpf=String(cpf||"").trim();if(!lim
 var qLead=function(){return"Resposta da pergunta: o lead veio pela "+LW()+" e compareceu à clínica?"};
 window.vendaFalta=function(){return faltaVenda(lines.find(ehL))};
 function faltaVenda(l){var L=pessoa($("#pac").value,$("#cpf").value,$("#tel").value,stPend,["#pac","#cpf","#tel"]),o={},pr=lines.filter(function(x){return !ehL(x)});try{o=JSON.parse($("#out").dataset.s||"{}")}catch(e){}
-  if(!stPend&&!$("#dtv").value)L.push(["Data da venda","#dtv"]);if(l&&!pr.length)L.push(["Procedimentos da venda (se for só ortodontia, escolha Ortodontia no topo)","#add"]);else if(!stPend&&!pr.length)L.push(["Procedimentos da venda","#add"]);else if(!stPend&&!(pdVal>0)&&!(l?pr.some(function(x){return num(x.v)>0}):num(o.rec)>0))L.push(["Valor cobrado do procedimento",'#lines input[data-k="v"]']);
+  if(!stPend&&!$("#dtv").value)L.push(["Data da venda","#dtv"]);if(l&&!pr.length)L.push(["Procedimentos da venda (se for só ortodontia, escolha Ortodontia no topo)","#add"]);else if(!stPend&&!pr.length)L.push(["Procedimentos da venda","#add"]);else if(!stPend&&!(pdVal>0)&&!(l?pr.some(function(x){return num(x.v)>0}):num(o.rec)-num(o.emt)>0))L.push(["Valor cobrado do procedimento",'#lines input[data-k="v"]']);
+  if($("#emerg").checked&&!emP&&!editHist)L.push(["Consulta emergencial: informe se já foi paga","#emgE"]);
   if(!stPend&&!editHist)lines.forEach(function(x,i){if(pDente(x.p)&&!dtT(x.dt))L.push(["Dente: "+x.p,'#lines [data-dt="'+i+'"]'])});
   if(l&&!stPend&&!(editHist&&junto(editHist))){var v=valOrto(daVenda(l),false);if(v)L.push(v)}if(leadV===null)L.push([qLead(),"#leadCard"]);return L}
 window.ortoLinha=function(l,i){var C=CF(),of=l.of=l.of||{},J=editHist&&junto(editHist),d=($("#dtv").value||hj());
@@ -250,6 +251,7 @@ window.ortoPasso=function(n,quieto){n=+n;OP.viu[OP.at]=1;OP.at=n;var g=$("#ovF .
 /* contrato em andamento: guardado e devolvido pela atualização automática */
 window.ortoEstado=function(x){if(!x)return{at:OP.at,viu:Object.assign({},OP.viu)};ortoPasso(x.at,true);OP.viu=Object.assign({},x.viu);passosO()};
 window.ortoRascunho=function(){var f=FM;return MD===1&&f&&(f.id||f.pac||f.cpf||f.tel||f.obs||f.ad||f.lead!==null)?{f:f,o:OP}:null};
+window.ortoModo=function(){return MD};window.ortoLimpa=function(){FM=novoF();modo(0)};
 window.ortoRetoma=function(x){FM=x.f;OPF=FM;OP=x.o;modo(1);passosO()};
 var CU={"#ofn":"Nome","#ofc":"CPF","#oft":"Telefone","#ofd":"Data","#of0":"Mês da entrada","#ofa":"Dia da instalação","#ofh":"Horário"};
 function passosO(){var f=FM,g=$("#ovF .og");if(!g||!f)return;var C=CF(),L=faltaO(Object.assign({},f),false),F={1:[],2:[],3:[],4:[]},cu=function(x){return CU[x[1]]||"Lead"};L.forEach(function(x){F[/^#(ofa|ofh)$/.test(x[1])?3:x[1]==="#of0"?2:1].push(cu(x))});

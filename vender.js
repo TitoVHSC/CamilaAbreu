@@ -51,19 +51,19 @@ $("#qkp").onclick=function(e){var b=e.target.closest("[data-qp]");if(!b)return;$
 
 /* ---- parcelas com o valor de cada uma ---- */
 function valorParc(k,bol,bs){var c=num(((S.tb||{}).Visa||{})["Crédito "+k+"x"])/100;if(bol)return((c<1?bs/(1-c):bs)+num(S.bolFolha===undefined?12:S.bolFolha)*k)/k;var t=feeRate("Crédito "+k+"x")/100;return(rep&&t<1?bs/(1-t):bs)/k}
-function parcelas(o){var pm=$("#pay").dataset.pm,bol=pm==="Boleto parcelado",s=$("#parc"),q=$("#pqk"),bs=num(o.rec)-num(o.ev),ok=bs>0&&(bol||pm==="Crédito");
+function parcelas(o){var pm=$("#pay").dataset.pm,bol=pm==="Boleto parcelado",s=$("#parc"),q=$("#pqk"),bs=num(o.rec)-num(o.ev)-num(o.ant),ok=bs>0&&(bol||pm==="Crédito");
   [].forEach.call(s.options,function(x){var k=+x.value;x.textContent=k+"x"+(ok&&(k>1||!bol)?" de "+R(valorParc(k,bol,bs)):"")});
   q.innerHTML=(bol?[2,3,6,10,12]:[1,3,6,10,12]).map(function(k){return'<button type="button" class="btn'+(+s.value===k?" on":"")+'" data-pk="'+k+'" aria-pressed="'+(+s.value===k)+'"><b>'+k+"x</b>"+(ok?"<small>"+R(valorParc(k,bol,bs))+"</small>":"")+"</button>"}).join("")}
 $("#pqk").onclick=function(e){var b=e.target.closest("[data-pk]");if(!b)return;var k=b.dataset.pk;$("#parc").value=k;setPay();sinc();var n=$('#pqk [data-pk="'+k+'"]');if(n)n.focus({preventScroll:true})};
 $("#dhj").onclick=function(){var d=$("#dtv");d.value=new Date().toLocaleDateString("sv");d.dispatchEvent(new Event("change",{bubbles:true}))};
 
 /* ---- o que falta para fechar ---- */
-var NM={"#pac":"Nome","#cpf":"CPF","#tel":"Telefone","#dtv":"Data","#add":"Procedimento","#leadCard":"Lead"},curto=function(x){return NM[x[1]]||(/data-dt/.test(x[1])?"Dente":/^#lines/.test(x[1])?"Valor cobrado":/^#of/.test(x[1])?"Instalação":x[0])};
+var NM={"#pac":"Nome","#cpf":"CPF","#tel":"Telefone","#dtv":"Data","#add":"Procedimento","#leadCard":"Lead","#emgE":"Pagamento da consulta"},curto=function(x){return NM[x[1]]||(/data-dt/.test(x[1])?"Dente":/^#lines/.test(x[1])?"Valor cobrado":/^#of/.test(x[1])?"Instalação":x[0])};
 function pend(){var b=$("#flc"),ini=lines.length||$("#pac").value.trim();if(!ini||!window.vendaFalta){b.hidden=true;b.innerHTML="";return}var L=vendaFalta(),h=L.length?"<span>Falta preencher</span>"+L.map(function(x){return'<button type="button" data-fv="'+E(x[1]||"")+'">'+E(curto(x))+"</button>"}).join(""):'<span class="ok">✓ Tudo preenchido, pronto para '+(editHist&&!stPend?"salvar":stPend?"salvar como pendente":"fechar")+"</span>";b.hidden=false;if(b.innerHTML!==h)b.innerHTML=h}
 $("#flc").onclick=function(e){var b=e.target.closest("[data-fv]"),x=b&&b.dataset.fv&&$(b.dataset.fv);if(!x)return;vendePara(x);x.scrollIntoView({block:"center",behavior:calmo.matches?"auto":"smooth"});var c=x.matches("input,select,button")?x:x.querySelector("button,input");if(c)c.focus({preventScroll:true})};
 
-function sinc(){var o={};try{o=JSON.parse($("#out").dataset.s||"{}")}catch(e){}$("#vgT").textContent=lines.length?lines.length+(lines.length===1?" item":" itens")+" · Total "+R(lines.reduce(function(a,l){return a+num(l.v)},0))+(OC?semV():""):"";
-  $("#emgV").textContent="Soma "+R(num(S.emerg))+" ao custo do orçamento";taxas();parcelas(o);pend();passos(o)}
+function sinc(){var o={};try{o=JSON.parse($("#out").dataset.s||"{}")}catch(e){}$("#vgT").textContent=lines.length?lines.length+(lines.length===1?" item":" itens")+" · Total "+R(lines.reduce(function(a,l){return a+num(l.v)},emT()))+(OC?semV():""):"";
+  var ec=$("#emerg").checked,eb=$("#emgE");$("#emgV").textContent=!ec?"Soma "+R(num(S.emerg))+" ao total do serviço":!emP?"Falta informar se já foi paga":emP==="nao"?R(emVl)+" cobrados no orçamento final":R(emVl)+" já pagos em "+emF(emP);eb.hidden=!ec;eb.textContent=emP?"Alterar resposta":"Informar se já foi paga";eb.classList.toggle("fz",!emP);$("#emgV").className=ec&&emA()>0?"pg":"";taxas();parcelas(o);pend();passos(o)}
 /* ---- passo a passo: um passo aberto por vez; os prontos viram uma linha de resumo ---- */
 window.vendePasso=function(n,quieto){n=+n;VIU[AT]=1;AT=n;vg.dataset.s=n;document.querySelectorAll("#vg .stp").forEach(function(s){var o=+s.dataset.st===n;s.classList.toggle("ab",o);s.querySelector(".sth").setAttribute("aria-expanded",String(o))});if(quieto)return;sinc();
   var s=$("#vg .st"+n),t=s.getBoundingClientRect().top;if(t<70||t>innerHeight*.5)scrollTo({top:Math.max(0,scrollY+t-80),behavior:calmo.matches?"auto":"smooth"})};
@@ -73,7 +73,7 @@ document.querySelectorAll("#vg .sth").forEach(function(b){b.onclick=function(){v
 document.querySelectorAll("#calc .stn[data-px]").forEach(function(b){b.onclick=function(){vendePasso(b.dataset.px);$("#sth"+b.dataset.px).focus({preventScroll:true})}});
 function passos(o){var L=window.vendaFalta?vendaFalta():[],F={1:[],2:[],3:[],4:[]};L.forEach(function(x){F[/^#(pac|cpf|tel|dtv|leadCard)$/.test(x[1])?1:2].push(curto(x))});var ln=lines.length,rec=num(o.rec),pm=$("#pay").value,np=num(o.np)||1,d=$("#dtv").value,
   T={1:[$("#pac").value.trim(),$("#tel").value.trim(),d&&d.split("-").reverse().slice(0,2).join("/"),$("#ven").value&&"vendedor "+$("#ven").value].filter(Boolean).join(" · "),
-  2:ln?lines.map(function(l){return lnLbl(l)}).join(", ")+($("#emerg").checked?" · emergencial":""):"",3:(num(o.ev)>0?"Entrada "+R(num(o.ev))+" + ":"")+(np>1?pm.replace(/ \d+x$/,"")+" "+np+"x"+(rec>0?" de "+R(num(o.maq)/np):""):pm)+(/^(Déb|Créd)/.test(pm)?" · "+brand:"")+(imp?"":" · sem imposto"),4:rec>0?"Total "+R(num(o.ev)+num(o.maq)):""};
+  2:ln?lines.map(function(l){return lnLbl(l)}).join(", ")+($("#emerg").checked?" · emergencial"+(emA()>0?" (já paga)":""):""):"",3:(num(o.ev)>0?"Entrada "+R(num(o.ev))+" + ":"")+(np>1?pm.replace(/ \d+x$/,"")+" "+np+"x"+(rec>0?" de "+R(num(o.maq)/np):""):pm)+(/^(Déb|Créd)/.test(pm)?" · "+brand:"")+(imp?"":" · sem imposto"),4:rec>0?"Total "+R(num(o.ev)+num(o.maq)):""};
   if(OC){T[3]=T[3].replace(/ de R\$\s?[\d.,]+/g,"").replace(/Entrada R\$\s?[\d.,]+/,"Entrada")}
   [1,2,3,4].forEach(function(n){var s=$("#vg .st"+n),f=n===4?[]:F[n],v=VIU[n]&&n!==AT,ok=n<3?!f.length:n===3&&!!VIU[3]&&rec>0;s.classList.toggle("ok",ok);s.classList.toggle("pfl",!!v&&f.length>0);$("#sts"+n).textContent=v&&f.length?"Falta: "+f.join(", ").toLowerCase().replace("cpf","CPF"):T[n]||{1:"Quem é, contato e quem vendeu",2:"O que vai ser feito",3:"",4:"Conferir e fechar"}[n]})}
 
@@ -95,6 +95,14 @@ autoPac(PA,$("#pacL"),function(o){PA.value=o.n;if(o.cpf)$("#cpf").value=o.cpf;if
 new MutationObserver(function(){var t=$("#autoSt").textContent;if(/✓$/.test(t)&&AT!==4)toast(t)}).observe($("#autoSt"),{childList:true,characterData:true,subtree:true});
 var tm;function logo(){clearTimeout(tm);tm=setTimeout(sinc,60)}
 new MutationObserver(logo).observe($("#out"),{attributes:true,attributeFilter:["data-s"]});["input","change","click"].forEach(function(v){$("#calc").addEventListener(v,logo)});
+/* ao tocar em Vendas com uma venda começada: continuar ou fazer uma nova. Só vale para o toque da pessoa; abrir um planejamento ou uma venda do histórico não pergunta */
+function andamento(){var o=window.ortoRascunho&&ortoRascunho();if(o)return{n:o.f.pac,d:"Ortodontia",ed:!!o.f.id};if(window.ortoModo&&ortoModo()===1)return null;
+  if(!lines.length&&!editPend&&!editHist&&!$("#emerg").checked&&!["#pac","#cpf","#tel","#obs"].some(function(i){return $(i).value.trim()}))return null;
+  var t=lines.reduce(function(a,l){return a+num(l.v)},emT());return{n:$("#pac").value.trim(),d:[lines.map(function(l){return lnLbl(l)}).join(", "),t>0&&!OC?R(t):""].filter(Boolean).join(" · "),ed:!!(editPend||editHist)}}
+document.addEventListener("click",function(ev){if(!ev.isTrusted||!ev.target.closest||!ev.target.closest('#topnav [data-go="calc"],#tabs [data-t="calc"],#hsell'))return;var a=andamento(),m=$("#vam");if(!a)return;ev.preventDefault();ev.stopPropagation();
+  var f=document.activeElement,k=function(e){if(e.key==="Escape")x()},x=function(){m.hidden=true;document.removeEventListener("keydown",k);if(f&&f.isConnected)f.focus({preventScroll:true})},abreV=function(nova){x();if(nova){if(window.ortoLimpa)ortoLimpa();resetSale();$("#autoSt").className="mu";$("#autoSt").textContent=""}go("calc");if(isMob())sbSet(false);scrollTo({top:0})};
+  $("#vamD").innerHTML="<b>"+E(a.n||"Paciente sem nome")+"</b>"+(a.d?"<span>"+E(a.d)+"</span>":"");$("#vamS").textContent=a.ed?"Descarta as alterações não salvas. O registro original continua guardado":"Apaga os dados e começa do zero";
+  $("#vamC").onclick=function(){abreV(false)};$("#vamN").onclick=function(){abreV(true)};$("#vamX").onclick=x;m.onclick=function(e){if(e.target===m)x()};document.addEventListener("keydown",k);m.hidden=false;$("#vamC").focus({preventScroll:true})},true);
 /* Vender abre em tela cheia: o menu lateral recolhe e volta ao sair, se foi a tela que recolheu */
 var REC=false,sbA=function(){return document.body.classList.contains("sbo")};$("#sbT").addEventListener("click",function(){REC=false});
 var _go=window.go;window.go=function(v){var r=_go.apply(this,arguments),d=!isMob(),na=!$("#calc").classList.contains("hide");

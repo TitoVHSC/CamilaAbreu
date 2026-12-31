@@ -358,3 +358,20 @@ body.sbo .sbT{left:auto!important;right:16px!important;top:calc(14px + env(safe-
 .chb>b{display:block;font-size:12.5px;margin-bottom:1px;opacity:.85}
 #avj .mbox{text-align:center;max-width:400px}.avi{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:var(--bg);color:var(--gd)}html[data-theme="dark"] .avi{color:var(--gold)}
 .eqb .btn:disabled{opacity:.45;cursor:default}
+/* janelas de escolha (consulta emergencial e venda em andamento) */
+.jl .mbox{max-width:440px;padding:24px}
+.jlh{display:flex;align-items:center;gap:14px;margin:0 0 18px}.jlh>i{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--bg);color:var(--gd)}.jlh.em>i{background:#fdf0e6;color:#c2541c}
+.jlh h3{margin:0!important;font-size:20px;line-height:1.25;text-wrap:balance}.jlh p{margin:4px 0 0!important;font-size:14px;color:var(--mu)}.jlh p b{color:var(--tx)}
+.jlr{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:var(--bg);font-size:15px;overflow-wrap:anywhere}.jlr b,.jlr span{display:block}.jlr span{margin-top:2px;font-size:13.5px;color:var(--mu)}
+.emo{display:grid;gap:10px}.opt.btn{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:10px 14px;border:1px solid var(--bd2);border-radius:14px;text-align:left;white-space:normal;transition:background-color .15s,border-color .15s,transform .12s}
+.opt>i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--bg);color:var(--gd)}.opt>span{flex:1;min-width:0}.opt b,.opt small{display:block}.opt b{font-size:15.5px;line-height:1.3}.opt small{margin-top:2px;font-size:13px;font-weight:400;line-height:1.35;color:var(--mu)}
+.opt::after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border:solid currentColor;border-width:1.8px 1.8px 0 0;transform:rotate(45deg);opacity:.4}
+.opt.p>i{background:rgba(255,255,255,.14);color:inherit}.opt.p small{color:inherit;opacity:.8}
+.opt.sel{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}.opt.sel::after{width:7px;height:13px;border-width:0 2px 2px 0;opacity:1;color:var(--gd);margin-top:-4px}
+.opt:active{transform:scale(.985)}@media(hover:hover){.opt:not(.p):hover{border-color:var(--gold)}}
+.jlx{display:block;width:100%;min-height:44px;margin-top:8px;border:0;background:none;color:var(--mu);font:600 14.5px/1 inherit;font-family:inherit;cursor:pointer;border-radius:10px}.jlx:hover{color:var(--tx)}.jlx:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+/* cartão da consulta emergencial e quadro de cobrança */
+.emt small.pg{color:#15703a;font-weight:600}.emge.btn{display:block;width:auto;min-height:44px;margin:2px 0 0 auto;padding:0 6px;border:0;background:none!important;color:var(--gd);font-size:13.5px;text-decoration:underline;text-underline-offset:3px}.emge.btn[hidden]{display:none}.emge.fz.btn{color:#c2541c}
+.cb.jpg b{color:#15703a;font-weight:600}
+html[data-theme="dark"] :is(.jlh>i,.opt:not(.p)>i,.emge.btn,.opt.sel::after){color:var(--gold)}html[data-theme="dark"] .jlh.em>i{background:#38220f;color:#f0a070}html[data-theme="dark"] .emge.fz.btn{color:#f0a070}html[data-theme="dark"] :is(.emt small.pg,.cb.jpg b){color:#6fd196}
+@media(prefers-reduced-motion:reduce){.opt.btn{transition:none}.opt:active{transform:none}}

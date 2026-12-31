@@ -44,7 +44,7 @@ calc:function(){return document.body.classList.contains("vorto")?["Venda de orto
   ["#leadCard","A pergunta do lead","É obrigatória em todo orçamento. Responda <b>Sim</b> só se o contato foi trazido por essa pessoa e o paciente compareceu à clínica.",P1(1)],
   ["#ven","Vendedor",gere()?"Escolha quem fechou a venda. Só a Dra. Camila e o administrador podem trocar o vendedor.":"Já vem com o seu nome, pelo login. É ele que recebe a comissão da venda.",P1(1)],
   [".bpr","2. Procedimentos","Digite parte do nome para buscar, ou use os botões abaixo com os mais vendidos. Um toque já adiciona.",P1(2)],
-  [".emg","Atendimento emergencial","Ligue quando for consulta ou atendimento de urgência: o custo adicional entra no orçamento.",P1(2)],
+  [".emg","Atendimento emergencial","Ligue quando for consulta ou atendimento de urgência e responda se já foi paga. O valor entra no total do serviço e só é cobrado no orçamento final se ainda não tiver sido pago.",P1(2)],
   ["#vgr","Lista de procedimentos","Informe quantidade, dente (em implantes e extrações, ex.: 34A) e o valor cobrado. <b>Usar</b> aplica o valor sugerido, e o <b>✕</b> remove. <b>Ocultar valores</b> deixa só o que vai ser feito e o total, útil com o paciente ao lado.",P1(2),"Ao adicionar o primeiro procedimento, a lista dele abre "+(cel()?"logo abaixo":"à direita")+". Nela você informa quantidade, dente (em implantes e extrações, ex.: 34A) e o valor cobrado.",".st2"],
   ["#payCard .chips","3. Pagamento","Escolha a forma de pagamento. No crédito e no boleto parcelado, os botões mostram o valor de cada parcela. Em <b>Entrada + restante</b>, parte é paga à vista.",P1(3)],
   ["#mop","Taxa e imposto","Toque para abrir. No cartão, escolha se o <b>paciente paga</b> a taxa da maquininha ou se a <b>clínica absorve</b>. Marque <b>Sem imposto</b> quando o valor for recebido no CPF. Essa venda não entra na lista de emissão de NF.",P1(3)],
@@ -115,7 +115,7 @@ reprov:function(){return["Reprovados",[
   ["#ctab .pcard .ppr","Preço de venda","O valor de tabela, que já entra preenchido na venda.",a],
   ["#ctab .pcard table","Custos","Lance os insumos, o custo de material ou laboratório e as <b>horas de cadeira</b> usadas.",a],
   ["#nn","Novo procedimento","Falta algum? Preencha nome, preço e cadeira e toque em adicionar.",function(){dCus(false)}],
-  ["#em","Atendimento emergencial","Valor somado ao custo quando a venda é marcada como emergencial."],
+  ["#em","Atendimento emergencial","Valor da consulta, somado ao total e ao custo quando a venda é marcada como emergencial."],
   ["#hcalc","Cálculo por hora","Defina quanto custa a hora de cada cadeira, pela meta ou pelos custos da clínica."],
   ["#svC","Salvar","Toque ao terminar para guardar na nuvem."]],function(){var c=acha("#ctab .pcard"),f=c&&c.classList.contains("pcol");return function(){dCus(!f)}}]},
 "cus-tax":function(){return["Taxas da maquininha",[

@@ -47,7 +47,7 @@ function vis(e){return !!e&&e.getClientRects().length>0}
 function venda(){var g=function(i){return document.getElementById(i)},c={};if(typeof lines==="undefined"||!g("calc"))return null;
   var o=window.ortoRascunho&&ortoRascunho();if(o)return{orto:o};
   if(!lines.length&&!["pac","cpf","tel","obs"].some(function(i){return g(i).value.trim()}))return null;
-  c={lines:lines,pac:g("pac").value,dv:g("dtv").value,emerg:g("emerg").checked,ind:g("ind").value,ven:g("ven").value,cpf:g("cpf").value,tel:g("tel").value,pm:g("pay").dataset.pm||"PIX",parc:g("parc").value,brand:brand,rep:rep,sp:sp,ev:g("entv").value,imp:imp,pdv:pdVal,pdt:pdTxt,lead:leadV,obs:g("obs").value};
+  c={lines:lines,pac:g("pac").value,dv:g("dtv").value,emerg:g("emerg").checked,emp:emP,emv:emVl,ind:g("ind").value,ven:g("ven").value,cpf:g("cpf").value,tel:g("tel").value,pm:g("pay").dataset.pm||"PIX",parc:g("parc").value,brand:brand,rep:rep,sp:sp,ev:g("entv").value,imp:imp,pdv:pdVal,pdt:pdTxt,lead:leadV,obs:g("obs").value};
   return{v:c,f:{editPend:editPend,editHist:editHist,stPend:stPend,entAuto:entAuto},p:window.vendeEstado&&vendeEstado()}}
 function ocupado(){if(document.documentElement.classList.contains("lock"))return !["lgE","lgP"].every(function(i){var e=document.getElementById(i);return !e||!e.value});
   if([].some.call(document.querySelectorAll(".mdl,#mtm,#fst,#tut,.ortj,.flt"),function(e){return !e.hidden&&vis(e)}))return true;
