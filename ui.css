@@ -395,3 +395,6 @@ html[data-theme="dark"] :is(.hkm,.kp .m){background:#1f1e1d;border-color:var(--b
 .clbar .dupb.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px!important;padding:0 16px;border-radius:12px;font-size:15px;font-weight:600;white-space:nowrap}.dupb svg{flex:none}
 @media(min-width:1000px){#calc>.clbar .dupb.btn{min-height:44px!important;font-size:14px}#clst:empty{display:none}}
 @media(max-width:999px){.clbar .dupb.btn{order:-1}}@media(max-width:640px){#clst:empty,.clv{display:none}#calc>.clbar{gap:8px}.clbar :is(.clbtn,.dupb.btn){flex:1 1 0;justify-content:center;gap:7px;padding:0 8px;font-size:14px;white-space:nowrap}}
+/* motivo ao reprovar */
+.rpd{margin:-6px 0 14px!important;max-height:90px;overflow:auto;white-space:pre-line;font-size:14px;color:var(--tx);overflow-wrap:anywhere}#rpm .opt.btn{min-height:58px}#rpm .opt:not(.sel)::after{display:none}
+.rpo{margin-top:14px}.rpo[hidden]{display:none}.rpo label{display:block;margin:0 0 6px;font-weight:600;font-size:14px}.rpo textarea{width:100%;min-height:84px;padding:10px 12px;border:1px solid var(--bd2);border-radius:12px;background:var(--card);color:var(--tx);font:inherit;font-size:16px;resize:vertical}.rpk.btn{width:100%;min-height:50px;margin-top:16px}.rpk:disabled{opacity:.45;cursor:not-allowed}

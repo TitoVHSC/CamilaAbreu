@@ -60,7 +60,7 @@ pend:function(){return["Planejamentos",[
   ["#ptab .prow","Abrir o paciente","Toque no nome para ver os orçamentos dele. Vamos abrir este como exemplo.",function(){dPend(false)}],
   ["#ptab [data-pay]","Mover para pago","O paciente aceitou? Toque aqui: a venda abre preenchida para você conferir e fechar.",function(){dPend(true)}],
   ["#ptab [data-open]","Abrir na calculadora","Use para mudar procedimentos, valores ou forma de pagamento.",function(){dPend(true)}],
-  ["#ptab .ocard .rj","Reprovar","O paciente desistiu? O orçamento vai para a aba <b>Reprovados</b> e pode ser reaberto depois.",function(){dPend(true)}],
+  ["#ptab .ocard .rj","Reprovar","O paciente desistiu? Escolha o motivo e o orçamento vai para a aba <b>Reprovados</b> e pode ser reaberto depois.",function(){dPend(true)}],
   ["#ppdf","PDF dos orçamentos","Marque um ou mais orçamentos e gere um PDF, completo ou na versão do paciente.",function(){dPend(true)}]],function(){var a=!!acha("#pback");return function(){dPend(a)}}]},
 hist:function(){return["Histórico de vendas",[
   [null,"Todas as vendas fechadas","Aqui ficam as vendas pagas. As manutenções de ortodontia ainda não recebidas aparecem como <b>Pendente</b> e não contam no faturado."],
@@ -87,7 +87,7 @@ reprov:function(){return["Reprovados",[
   [null,"Orçamentos que não fecharam","Os planejamentos reprovados ficam guardados aqui. Vale revisitar de tempos em tempos."],
   ["#rpkp .kp","Resumo","Valor total reprovado e o que foi reprovado nos últimos 30 dias."],
   ["#rq","Buscar","Encontre o paciente pelo nome."],
-  ["#rptab .prow","Ver e reabrir","Toque no paciente para ver os orçamentos. Se ele voltar atrás, use <b>Reabrir</b>: o orçamento volta para Planejamentos."]]]},
+  ["#rptab .prow","Ver e reabrir","Toque no paciente para ver os orçamentos e o motivo de cada um. Se ele voltar atrás, use <b>Reabrir</b>: o orçamento volta para Planejamentos."]]]},
 "rel-nf":function(){return["Vendas a emitir NF",[
   [null,"Lista para a contabilidade","Reúne as vendas que precisam de nota fiscal, por paciente. Vendas marcadas como <b>Sem imposto</b> (recebidas no CPF) não entram."],
   ["#nfp","Período","Escolha o mês ou um intervalo de datas."],
