@@ -115,7 +115,7 @@ reprov:function(){return["Reprovados",[
   ["#ctab .pcard .ppr","Preço de venda","O valor de tabela, que já entra preenchido na venda.",a],
   ["#ctab .pcard table","Custos","Lance os insumos, o custo de material ou laboratório e as <b>horas de cadeira</b> usadas.",a],
   ["#nn","Novo procedimento","Falta algum? Preencha nome, preço e cadeira e toque em adicionar.",function(){dCus(false)}],
-  ["#em","Atendimento emergencial","Valor da consulta, somado ao total e ao custo quando a venda é marcada como emergencial."],
+  ["#em","Atendimento emergencial","Valor cobrado a mais quando o paciente vem de emergência. Entra no faturamento, não é custo."],
   ["#hcalc","Cálculo por hora","Defina quanto custa a hora de cada cadeira, pela meta ou pelos custos da clínica."],
   ["#svC","Salvar","Toque ao terminar para guardar na nuvem."]],function(){var c=acha("#ctab .pcard"),f=c&&c.classList.contains("pcol");return function(){dCus(!f)}}]},
 "cus-tax":function(){return["Taxas da maquininha",[
